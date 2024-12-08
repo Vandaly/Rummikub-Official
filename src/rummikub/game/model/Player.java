@@ -3,8 +3,8 @@ package rummikub.game.model;
 import java.util.ArrayList;
 
 public abstract class Player {
-    protected String name;
     protected Hand hand;
+    protected String name;
     private int score;
 
     public Player(String name) {
