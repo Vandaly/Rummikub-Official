@@ -1,4 +1,4 @@
-package rummikub.view;
+package rummikub.game.view;
 
 public class ClientTUI {
 }

@@ -6,8 +6,8 @@ import java.util.List;
 public class Hand {
     private List<Tile> tiles;
 
-    public Hand() {
-        tiles = new ArrayList<>();
+    public Hand(ArrayList<Tile> tiles) {
+        this.tiles = tiles;
     }
 
     public void addTile(Tile tile) {

@@ -17,5 +17,12 @@ public class Board {
     public List<Set> getSets() {
         return sets;
     }
+    public void addTileToSet(Tile tile, Set set) {
+    }
+    public void removeTileFromSet(Tile tile, Set set) {
+    }
+    public boolean validBoardSets(){
+        return false;
+    }
 
 }

@@ -8,7 +8,7 @@ public class Deck {
     private List<Tile> tiles;
 
     public Deck() {
-        tiles = new ArrayList<>();
+        this.tiles = new ArrayList<Tile>();
     }
 
     public void shuffle() {

@@ -1,4 +1,4 @@
-package server;
+package rummikub.server;
 
 public class Server {
 }
