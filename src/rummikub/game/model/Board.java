@@ -1,4 +1,4 @@
-package rummikub.game.entities;
+package rummikub.game.model;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,9 +11,11 @@ public class Board {
     }
 
     public void addSet(Set set) {
+        sets.add(set);
     }
 
     public List<Set> getSets() {
         return sets;
     }
+
 }

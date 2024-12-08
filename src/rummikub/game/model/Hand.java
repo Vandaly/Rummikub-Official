@@ -1,4 +1,4 @@
-package rummikub.game.entities;
+package rummikub.game.model;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,5 +20,9 @@ public class Hand {
 
     public List<Tile> getTiles() {
         return tiles;
+    }
+
+    public boolean isEmpty() {
+        return tiles.isEmpty();
     }
 }

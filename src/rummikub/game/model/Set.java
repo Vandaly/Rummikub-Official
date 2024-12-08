@@ -1,4 +1,4 @@
-package rummikub.game.entities;
+package rummikub.game.model;
 
 import java.util.ArrayList;
 import java.util.List;

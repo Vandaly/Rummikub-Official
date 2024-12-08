@@ -1,4 +1,4 @@
-package rummikub.game.entities;
+package rummikub.game.model;
 
 public class Tile {
     private int number;
