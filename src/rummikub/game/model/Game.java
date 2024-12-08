@@ -1,4 +1,4 @@
-package rummikub.game;
+package rummikub.game.model;
 
 import rummikub.game.model.*;
 
