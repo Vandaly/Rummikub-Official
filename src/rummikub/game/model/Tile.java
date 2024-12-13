@@ -5,10 +5,16 @@ public class Tile {
     private String color;
     private boolean isJoker;
 
-    public Tile(int number, String color, boolean isJoker) {
+    public Tile(int number, String color) {
         this.number = number;
         this.color = color;
-        this.isJoker = isJoker;
+        this.isJoker = false;
+    }
+
+    public Tile() {
+        this.number = -1;
+        this.color = null;
+        this.isJoker = true;
     }
 
     public int getNumber() {
@@ -22,4 +28,10 @@ public class Tile {
     public boolean isJoker() {
         return isJoker;
     }
+
+    @Override
+    public String toString() {
+        return isJoker ? "JOKER" : color + " " + number;
+    }
+
 }
