@@ -3,6 +3,7 @@ package rummikub.game.controller;
 import rummikub.game.model.Board;
 import rummikub.game.model.Deck;
 import rummikub.game.model.Player;
+import rummikub.game.model.Tile;
 
 import java.util.List;
 
@@ -32,11 +33,22 @@ public class GameManager {
         }
     }
 
+
     public void nextTurn() {
-        Player currentPlayer = players.get(currentPlayerIndex);
-        currentPlayer.takeTurn(board);
-        currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
+    Player currentPlayer = players.get(currentPlayerIndex);
+    System.out.println("It's " + currentPlayer.getName() + "'s turn.");
+
+    Tile tileToPlay = currentPlayer.getHand().getTiles().get(0); // an example of playing the first tile
+    boolean playedSuccessfully = currentPlayer.playTile(tileToPlay, board);
+
+    if (!playedSuccessfully) {
+        System.out.println(currentPlayer.getName() + " could not play a tile and is drawing.");
+        currentPlayer.drawTile(deck.drawTile());
     }
+
+    currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
+}
+
 
     public boolean isGameOver() {
         return players.stream().anyMatch(Player::hasWon); // Placeholder for game-over logic
