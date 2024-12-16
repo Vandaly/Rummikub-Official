@@ -14,6 +14,32 @@ public class Hand {
         this.tiles = new ArrayList<>(initialTiles);
     }
 
+    public int tileCount(){
+        int count = 0;
+
+        for(Tile tile : tiles) {
+            if(tile.isJoker()){
+                continue;
+            }
+
+            count += tile.getNumber();
+        }
+
+        return count;
+    }
+
+    public int jokerCount(){
+        int count = 0;
+
+        for(Tile tile : tiles) {
+            if(tile.isJoker()) {
+                count += 1;
+            }
+        }
+
+        return count;
+    }
+
     public void addTile(Tile tile) {
         tiles.add(tile);
     }

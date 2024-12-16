@@ -51,16 +51,17 @@ public abstract class Player {
 
         for (Player player : players) {
             if (player != winner) {
-                int penalty = player.hand.getTiles().stream()
-                        .mapToInt(tile -> tile.isJoker() ? jokerPenalty : tile.getNumber())
-                        .sum();
-                player.score = score - penalty;
-                totalScore = totalScore + penalty;
+                int penalty = player.hand.jokerCount() * 30;
+                penalty += player.hand.tileCount();
+                player.score -= penalty;
+                totalScore += penalty;
             }
         }
 
         winner.score += totalScore;
     }
+
+
     /**
      * Determines if the player is a computer-controlled player.
      * @return false by default; override in subclasses if necessary.
