@@ -24,7 +24,6 @@ public class Hand {
 
             count += tile.getNumber();
         }
-
         return count;
     }
 

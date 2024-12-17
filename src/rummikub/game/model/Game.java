@@ -43,4 +43,8 @@ public class Game {
     public boolean validateMove(Tile tile, Set set){return false;}
     public boolean checkInitialMove(Player player){return false;}
     public int calculateScore(Player player){return 0;}
+    public boolean winner(List<Player> players){
+        //winner has empty hand or least amount of tiles when "tilespool" is empty
+        return false;
+    }
 }
