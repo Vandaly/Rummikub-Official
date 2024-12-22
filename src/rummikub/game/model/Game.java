@@ -34,6 +34,7 @@ public class Game {
         return board;
     }
 
+
     public Deck getDeck() {
         return deck;
     }
