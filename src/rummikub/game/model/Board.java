@@ -4,25 +4,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Board {
-    private List<Set> sets;
-
     public Board() {
-        sets = new ArrayList<>();
+        this.sets = new ArrayList<>(); // Initialize sets with an empty ArrayList
     }
-
-    public void addSet(Set set) {
-        sets.add(set);
-    }
+    private List<Set> sets;
 
     public List<Set> getSets() {
         return sets;
     }
-    public void addTileToSet(Tile tile, Set set) {
-    }
-    public void removeTileFromSet(Tile tile, Set set) {
-    }
-    public boolean validBoardSets(){
-        return false;
+
+    public void setSets(List<Set> sets) {
+        this.sets = sets;
     }
 
+    public boolean isValid() {
+        return sets.stream().allMatch(Set::isValid); // Validate all sets on the board
+    }
 }

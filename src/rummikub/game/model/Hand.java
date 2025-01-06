@@ -75,4 +75,8 @@ public class Hand {
     public String toString() {
         return "Hand: " + tiles.toString();
     }
+
+    public void setTiles(List<Tile> tiles) {
+        this.tiles = tiles;
+    }
 }

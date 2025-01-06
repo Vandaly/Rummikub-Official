@@ -1,17 +1,21 @@
 package rummikub.game.controller;
 
-import rummikub.game.model.Board;
-import rummikub.game.model.Deck;
-import rummikub.game.model.Player;
-import rummikub.game.model.Tile;
+import rummikub.game.model.*;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Timer;
+import java.util.TimerTask;
 
 public class GameManager {
-    private Board board;
+    private int getCurrentPlayerIndex;
+    Board board = new Board();
     private Deck deck;
     private List<Player> players;
     private int currentPlayerIndex;
+    private static final int TURN_TIME_LIMIT = 30;
+
+
 
     public GameManager(Board board, Deck deck, List<Player> players) {
         this.board = board;
@@ -38,16 +42,84 @@ public class GameManager {
     Player currentPlayer = players.get(currentPlayerIndex);
     System.out.println("It's " + currentPlayer.getName() + "'s turn.");
 
-    Tile tileToPlay = currentPlayer.getHand().getTiles().get(0); // an example of playing the first tile
-    boolean playedSuccessfully = currentPlayer.playTile(tileToPlay, board);
-
-    if (!playedSuccessfully) {
-        System.out.println(currentPlayer.getName() + " could not play a tile and is drawing.");
-        currentPlayer.drawTile(deck.drawTile());
+    // Deep copy the original state of the board and hand
+    List<Set> originalBoardState = new ArrayList<>();
+    for (Set set : board.getSets()) {
+        originalBoardState.add(new Set(new ArrayList<>(set.getTiles()))); // Deep copy of each set
     }
 
+    List<Tile> originalHand = new ArrayList<>();
+    for (Tile tile : currentPlayer.getHand().getTiles()) {
+        originalHand.add(new Tile(tile.getNumber(), tile.getColor(), tile.isJoker())); // Deep copy
+    }
+
+    // Start a timer for the player's turn
+    Timer timer = new Timer();
+    timer.schedule(new TimerTask() {
+        @Override
+        public void run() {
+            System.out.println(currentPlayer.getName() + "'s time is up!");
+
+            // Revert state if the move is incomplete or invalid
+            revertState(originalBoardState, originalHand, currentPlayer);
+
+            // Penalize the player
+            currentPlayer.drawTile(deck.drawTile());
+
+            // Move to the next player
+            moveToNextPlayer();
+        }
+    }, TURN_TIME_LIMIT * 1000); // 30 seconds in milliseconds
+
+    // Simulate the player's move (replace this with actual input handling)
+    boolean playedSuccessfully = false;
+    try {
+        Tile tileToPlay = currentPlayer.getHand().getTiles().get(0); // Example move
+        playedSuccessfully = currentPlayer.playTile(tileToPlay, board);
+    } catch (Exception e) {
+        System.out.println(currentPlayer.getName() + " has no playable tiles.");
+    }
+
+    // If the player plays a valid move before the timer expires
+    if (playedSuccessfully && board.isValid()) {
+        timer.cancel(); // Cancel the timer
+        System.out.println(currentPlayer.getName() + " played successfully.");
+        moveToNextPlayer();
+        return;
+    }
+
+    // If the move is invalid, revert state and penalize
+    if (!playedSuccessfully) {
+        System.out.println("Invalid move! Reverting state...");
+        revertState(originalBoardState, originalHand, currentPlayer);
+        currentPlayer.drawTile(deck.drawTile());
+        moveToNextPlayer();
+    }
+}
+
+
+private void moveToNextPlayer() {
     currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
 }
+
+
+private void revertState(List<Set> originalSets, List<Tile> originalHand, Player player) {
+    board.setSets(originalSets); // Reset the board sets to the saved state
+    player.getHand().setTiles(originalHand); // Reset the player's hand to the saved state
+}
+
+
+private void nextPlayer() {
+    // Check for game over condition
+    if (isGameOver()) {
+        System.out.println("Game Over!");
+        return;
+    }
+
+    // Move to the next player
+    currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
+}
+
 
 
     public boolean isGameOver() {
