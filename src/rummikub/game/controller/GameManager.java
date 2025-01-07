@@ -109,18 +109,6 @@ private void revertState(List<Set> originalSets, List<Tile> originalHand, Player
 }
 
 
-private void nextPlayer() {
-    // Check for game over condition
-    if (isGameOver()) {
-        System.out.println("Game Over!");
-        return;
-    }
-
-    // Move to the next player
-    currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
-}
-
-
 
     public boolean isGameOver() {
         return players.stream().anyMatch(Player::hasWon); // Placeholder for game-over logic
