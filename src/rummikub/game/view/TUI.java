@@ -11,7 +11,6 @@ import java.util.Scanner;
 
 public class TUI {
     public static void main(String[] args) {
-        // Initialize players
         List<Player> players = List.of(
                 new Player("Alice") {
                     @Override
@@ -27,18 +26,14 @@ public class TUI {
                 }
         );
 
-        // Create the Game instance
         Game game = new Game(players);
         game.setupGame();
 
-        // TUI.java
-GameManager gameManager = new GameManager(game, game.getBoard(), game.getDeck(), game.getPlayers());
+        GameManager gameManager = new GameManager(game, game.getBoard(), game.getDeck(), game.getPlayers());
 
         System.out.println("Game started!");
-
-        // Start the game loop
         while (!game.isGameOver()) {
-            gameManager.nextTurn(); // Delegate the entire turn logic to GameManager
+            gameManager.nextTurn();
 
             if (game.isGameOver()) {
                 break;
