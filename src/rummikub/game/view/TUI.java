@@ -13,64 +13,40 @@ public class TUI {
     public static void main(String[] args) {
         // Initialize players
         List<Player> players = List.of(
-            new Player("Alice") {
-                @Override
-                public boolean playTile(Tile tile, rummikub.game.model.Board board) {
-                    return board.addNewSet(List.of(tile));
+                new Player("Alice") {
+                    @Override
+                    public boolean playTile(Tile tile, rummikub.game.model.Board board) {
+                        return board.addNewSet(List.of(tile));
+                    }
+                },
+                new Player("Bob") {
+                    @Override
+                    public boolean playTile(Tile tile, rummikub.game.model.Board board) {
+                        return board.addNewSet(List.of(tile));
+                    }
                 }
-            },
-            new Player("Bob") {
-                @Override
-                public boolean playTile(Tile tile, rummikub.game.model.Board board) {
-                    return board.addNewSet(List.of(tile));
-                }
-            }
         );
 
         // Create the Game instance
         Game game = new Game(players);
         game.setupGame();
 
-        GameManager gameManager = new GameManager(game.getBoard(), game.getDeck(), game.getPlayers());
+        // TUI.java
+GameManager gameManager = new GameManager(game, game.getBoard(), game.getDeck(), game.getPlayers());
 
         System.out.println("Game started!");
 
-        Scanner scanner = new Scanner(System.in);
-
+        // Start the game loop
         while (!game.isGameOver()) {
-            Player currentPlayer = game.getCurrentPlayer();
+            gameManager.nextTurn(); // Delegate the entire turn logic to GameManager
 
-            System.out.println("\nCurrent Board:");
-            game.getBoard().getSets().forEach(System.out::println);
-            System.out.println(currentPlayer.getName() + "'s Hand: " + currentPlayer.getHand().getTiles());
-
-            System.out.println("Enter tiles to place on the board (e.g., 'RED 3, BLUE 4') or type 'draw' to draw a tile:");
-            String input = scanner.nextLine();
-
-            if (input.equalsIgnoreCase("draw")) {
-                try {
-                    Tile drawnTile = gameManager.drawTileForPlayer(currentPlayer);
-                    System.out.println(currentPlayer.getName() + " drew a tile: " + drawnTile);
-                } catch (IllegalStateException e) {
-                    System.out.println(e.getMessage());
-                }
-            } else {
-                List<Tile> tilesToPlace = gameManager.parseTiles(input);
-
-                if (!tilesToPlace.isEmpty() && gameManager.validateAndPlayTiles(currentPlayer, tilesToPlace)) {
-                    System.out.println("Successfully placed tiles on the board.");
-                } else {
-                    System.out.println("Invalid move or tiles not in your hand.");
-                }
-            }
-
-            if (!game.isGameOver()) {
-                game.nextTurn();
+            if (game.isGameOver()) {
+                break;
             }
         }
 
         game.endGame();
+
+
     }
-
-
 }
