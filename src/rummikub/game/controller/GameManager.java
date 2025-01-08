@@ -52,8 +52,6 @@ public class GameManager {
     for (Tile tile : currentPlayer.getHand().getTiles()) {
         originalHand.add(new Tile(tile.getNumber(), tile.getColor(), tile.isJoker())); // Deep copy
     }
-
-    // Start a timer for the player's turn
     Timer timer = new Timer();
     timer.schedule(new TimerTask() {
         @Override
@@ -62,33 +60,25 @@ public class GameManager {
 
             // Revert state if the move is incomplete or invalid
             revertState(originalBoardState, originalHand, currentPlayer);
-
-            // Penalize the player
             currentPlayer.drawTile(deck.drawTile());
-
-            // Move to the next player
             moveToNextPlayer();
         }
-    }, TURN_TIME_LIMIT * 1000); // 30 seconds in milliseconds
+    }, TURN_TIME_LIMIT * 1000);
 
     // Simulate the player's move (replace this with actual input handling)
     boolean playedSuccessfully = false;
     try {
-        Tile tileToPlay = currentPlayer.getHand().getTiles().get(0); // Example move
+        Tile tileToPlay = currentPlayer.getHand().getTiles().get(0);
         playedSuccessfully = currentPlayer.playTile(tileToPlay, board);
     } catch (Exception e) {
         System.out.println(currentPlayer.getName() + " has no playable tiles.");
     }
-
-    // If the player plays a valid move before the timer expires
     if (playedSuccessfully && board.isValid()) {
         timer.cancel(); // Cancel the timer
         System.out.println(currentPlayer.getName() + " played successfully.");
         moveToNextPlayer();
         return;
     }
-
-    // If the move is invalid, revert state and penalize
     if (!playedSuccessfully) {
         System.out.println("Invalid move! Reverting state...");
         revertState(originalBoardState, originalHand, currentPlayer);
@@ -111,10 +101,50 @@ private void revertState(List<Set> originalSets, List<Tile> originalHand, Player
 
 
     public boolean isGameOver() {
-        return players.stream().anyMatch(Player::hasWon); // Placeholder for game-over logic
+    for (Player player : players) {
+        if (player.getHand().getTiles().isEmpty()) {
+            System.out.println(player.getName() + " has won the game!");
+            return true;
+        }
     }
+
+    if (deck.isEmpty()) {
+        System.out.println("The deck is empty. The game might end if no valid moves are possible.");
+        return true;
+    }
+    return false;
+}
+
+
 
     public Board getBoard() {
         return board;
     }
+
+
+    public boolean modifyBoard(Player player, List<Tile> tilesFromBoard, List<Tile> tilesFromHand) {
+    List<Tile> combinedTiles = new ArrayList<>(tilesFromBoard);
+    combinedTiles.addAll(tilesFromHand);
+
+    List<Set> originalBoardState = new ArrayList<>();
+    for (Set set : board.getSets()) {
+        originalBoardState.add(new Set(new ArrayList<>(set.getTiles())));
+    }
+    List<Tile> removedTiles = board.removeTiles(tilesFromBoard);
+
+    // Attempt to add the new set
+    if (board.addNewSet(combinedTiles)) {
+        // Remove tiles from player's hand if they contributed
+        player.getHand().getTiles().removeAll(tilesFromHand);
+        System.out.println("New set successfully added to the board: " + combinedTiles);
+        return true;
+    } else {
+        // Revert board state if the move is invalid
+        board.setSets(originalBoardState);
+        System.out.println("Invalid set. Reverting board state.");
+        return false;
+    }
+}
+
+
 }
