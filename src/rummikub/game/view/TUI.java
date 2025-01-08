@@ -55,7 +55,7 @@ public class TUI {
                     System.out.println(e.getMessage());
                 }
             } else {
-                List<Tile> tilesToPlace = parseTiles(input);
+                List<Tile> tilesToPlace = gameManager.parseTiles(input);
 
                 if (!tilesToPlace.isEmpty() && gameManager.validateAndPlayTiles(currentPlayer, tilesToPlace)) {
                     System.out.println("Successfully placed tiles on the board.");
@@ -72,22 +72,5 @@ public class TUI {
         game.endGame();
     }
 
-    private static List<Tile> parseTiles(String input) {
-        List<Tile> tiles = new ArrayList<>();
-        if (input == null || input.isBlank()) {
-            return tiles;
-        }
-        try {
-            String[] tileDescriptions = input.split(", ");
-            for (String desc : tileDescriptions) {
-                String[] parts = desc.split(" ");
-                int number = Integer.parseInt(parts[1]);
-                String color = parts[0];
-                tiles.add(new Tile(number, color, false));
-            }
-        } catch (Exception e) {
-            System.out.println("Error parsing tiles: " + e.getMessage());
-        }
-        return tiles;
-    }
+
 }

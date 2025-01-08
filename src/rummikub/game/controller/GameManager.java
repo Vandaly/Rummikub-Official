@@ -127,7 +127,7 @@ private void revertState(List<Set> originalSets, List<Tile> originalHand, Player
 }
 
 
-   public int getCurrentPlayerIndex() {
+   public int getCurrentPlayer() {
     return currentPlayerIndex;
 }
 
@@ -157,6 +157,26 @@ public Tile drawTileForPlayer(Player player) {
     Tile drawnTile = deck.drawTile();
     player.getHand().addTile(drawnTile);
     return drawnTile;
+}
+
+
+public List<Tile> parseTiles(String input) {
+    List<Tile> tiles = new ArrayList<>();
+    if (input == null || input.isBlank()) {
+        return tiles;
+    }
+    try {
+        String[] tileDescriptions = input.split(", ");
+        for (String desc : tileDescriptions) {
+            String[] parts = desc.split(" ");
+            int number = Integer.parseInt(parts[1]);
+            String color = parts[0];
+            tiles.add(new Tile(number, color, false));
+        }
+    } catch (Exception e) {
+        System.out.println("Error parsing tiles: " + e.getMessage());
+    }
+    return tiles;
 }
 
 
