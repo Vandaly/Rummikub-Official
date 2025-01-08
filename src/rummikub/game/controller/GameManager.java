@@ -24,10 +24,6 @@ public class GameManager {
         this.currentPlayerIndex = 0;
     }
 
-    public void startGame() {
-        deck.shuffle();
-        distributeTiles();
-    }
 
     private void distributeTiles() {
         for (Player player : players) {
@@ -100,22 +96,6 @@ private void revertState(List<Set> originalSets, List<Tile> originalHand, Player
 
 
 
-    public boolean isGameOver() {
-    for (Player player : players) {
-        if (player.getHand().getTiles().isEmpty()) {
-            System.out.println(player.getName() + " has won the game!");
-            return true;
-        }
-    }
-
-    if (deck.isEmpty()) {
-        System.out.println("The deck is empty. The game might end if no valid moves are possible.");
-        return true;
-    }
-    return false;
-}
-
-
 
     public Board getBoard() {
         return board;
@@ -145,6 +125,40 @@ private void revertState(List<Set> originalSets, List<Tile> originalHand, Player
         return false;
     }
 }
+
+
+   public int getCurrentPlayerIndex() {
+    return currentPlayerIndex;
+}
+
+
+public boolean validateAndPlayTiles(Player player, List<Tile> tiles) {
+    // Check if all tiles are in the player's hand
+    if (!player.getHand().getTiles().containsAll(tiles)) {
+        System.out.println("Some tiles are not in your hand!");
+        return false;
+    }
+
+    // Attempt to place tiles on the board
+    if (board.addNewSet(tiles)) {
+        // Remove tiles from player's hand if placement is successful
+        player.getHand().getTiles().removeAll(tiles);
+        return true;
+    } else {
+        System.out.println("Invalid set! Could not place tiles on the board.");
+        return false;
+    }
+}
+
+public Tile drawTileForPlayer(Player player) {
+    if (deck.isEmpty()) {
+        throw new IllegalStateException("The deck is empty!");
+    }
+    Tile drawnTile = deck.drawTile();
+    player.getHand().addTile(drawnTile);
+    return drawnTile;
+}
+
 
 
 }

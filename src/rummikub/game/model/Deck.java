@@ -1,5 +1,7 @@
 package rummikub.game.model;
 
+import rummikub.game.model.Tile;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -8,26 +10,20 @@ public class Deck {
     private List<Tile> tiles;
 
     public Deck() {
-        this.tiles = new ArrayList<Tile>();
-    }
-
-    public void initialize() {
+        tiles = new ArrayList<>();
         String[] colors = {"RED", "BLUE", "YELLOW", "BLACK"};
 
-        // Add regular tiles (1 to 13, in all colors, two copies each)
+        // Add 2 sets of tiles numbered 1 to 13 in each color
         for (String color : colors) {
-            for (int number = 1; number <= 13; number++) {
-                tiles.add(new Tile(number, color)); // First copy
-                tiles.add(new Tile(number, color)); // Second copy
+            for (int i = 1; i <= 13; i++) {
+                tiles.add(new Tile(i, color, false)); // First set
+                tiles.add(new Tile(i, color, false)); // Second set
             }
         }
 
-        // Add two joker tiles
-        tiles.add(new Tile()); // Joker 1
-        tiles.add(new Tile()); // Joker 2
-
-        // Shuffle the deck
-        shuffle();
+        // Add 2 jokers
+        tiles.add(new Tile(0, "JOKER", true)); // Joker 1
+        tiles.add(new Tile(0, "JOKER", true)); // Joker 2
     }
 
     public void shuffle() {
@@ -35,15 +31,17 @@ public class Deck {
     }
 
     public Tile drawTile() {
-        return tiles.isEmpty() ? null : tiles.remove(0);
+        if (tiles.isEmpty()) {
+            throw new IllegalStateException("The deck is empty!");
+        }
+        return tiles.remove(0);
     }
 
     public boolean isEmpty() {
         return tiles.isEmpty();
     }
 
-    @Override
-    public String toString() {
-        return "Deck contains " + tiles.size() + " tiles.";
+    public int size() {
+        return tiles.size();
     }
 }

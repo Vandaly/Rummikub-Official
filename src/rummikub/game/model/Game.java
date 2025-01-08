@@ -1,7 +1,5 @@
 package rummikub.game.model;
 
-import rummikub.game.model.*;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,12 +8,14 @@ public class Game {
     private Board board;
     private Deck deck;
     private Player currentPlayer;
+    private int currentPlayerIndex;
 
     public Game(List<Player> players) {
         this.players = players;
         this.board = new Board();
         this.deck = new Deck();
-        this.currentPlayer = players.get(0);
+        this.currentPlayerIndex = 0;
+        this.currentPlayer = players.get(currentPlayerIndex); // Start with the first player
     }
 
     public Player getCurrentPlayer() {
@@ -34,18 +34,60 @@ public class Game {
         return board;
     }
 
-
     public Deck getDeck() {
         return deck;
     }
-    public void startGame(){}
-    public void endGame(){}
-    public void nextTurn(){}
-    public boolean validateMove(Tile tile, Set set){return false;}
-    public boolean checkInitialMove(Player player){return false;}
-    public int calculateScore(Player player){return 0;}
-    public boolean winner(List<Player> players){
-        //winner has empty hand or least amount of tiles when "tilespool" is empty
+
+    public void nextTurn() {
+        currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
+        currentPlayer = players.get(currentPlayerIndex);
+    }
+
+    public void setupGame() {
+        deck.shuffle();
+
+        for (Player player : players) {
+            for (int i = 0; i < 14; i++) {
+                Tile tile = deck.drawTile();
+                player.getHand().addTile(tile);
+            }
+        }
+
+        System.out.println("Game setup complete! Each player has been dealt 14 tiles.");
+    }
+
+    public void startGame() {
+        System.out.println("Game has started!");
+        System.out.println("Current player: " + currentPlayer.getName());
+    }
+
+    public void endGame() {
+        System.out.println("Game Over!");
+
+        Player winner = players.stream()
+                .min((p1, p2) -> Integer.compare(p1.getHand().getTiles().size(), p2.getHand().getTiles().size()))
+                .orElse(null);
+
+        if (winner != null && winner.getHand().getTiles().isEmpty()) {
+            System.out.println(winner.getName() + " has won by emptying their hand!");
+        } else if (winner != null) {
+            System.out.println(winner.getName() + " has won with the least number of tiles remaining!");
+        }
+    }
+
+    public boolean isGameOver() {
+        for (Player player : players) {
+            if (player.getHand().getTiles().isEmpty()) {
+                System.out.println(player.getName() + " has won by emptying their hand!");
+                return true;
+            }
+        }
+
+        if (deck.isEmpty()) {
+            System.out.println("The deck is empty. Calculating scores...");
+            return true;
+        }
+
         return false;
     }
 }
