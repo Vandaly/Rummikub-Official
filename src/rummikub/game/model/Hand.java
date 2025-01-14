@@ -6,77 +6,71 @@ import java.util.stream.Collectors;
 public class Hand {
     private List<Tile> tiles;
 
-    public Hand() {
-        this.tiles = new ArrayList<>();
-    }
 
     public Hand(List<Tile> initialTiles) {
         this.tiles = new ArrayList<>(initialTiles);
-    }
-
-    public int tileCount(){
-        int count = 0;
-
-        for(Tile tile : tiles) {
-            if(tile.isJoker()){
-                continue;
-            }
-
-            count += tile.getNumber();
-        }
-        return count;
-    }
-
-    public int jokerCount(){
-        int count = 0;
-
-        for(Tile tile : tiles) {
-            if(tile.isJoker()) {
-                count += 1;
-            }
-        }
-
-        return count;
     }
 
     public void addTile(Tile tile) {
         tiles.add(tile);
     }
 
-    public void removeTile(Tile tile) {
-        tiles.remove(tile);
+    public boolean removeTile(Tile tile) {
+        return tiles.remove(tile);
     }
 
     public List<Tile> getTiles() {
-        return tiles;
+        return new ArrayList<>(tiles);
     }
 
     public boolean isEmpty() {
         return tiles.isEmpty();
     }
 
+
     public int size() {
         return tiles.size();
     }
 
-    public void displayHand() {
-        System.out.println("Your Hand:");
-        Map<String, List<Tile>> groupedTiles = tiles.stream()
-                .collect(Collectors.groupingBy(tile -> tile.isJoker() ? "JOKERS" : tile.getColor()));
-
-        groupedTiles.forEach((key, value) -> {
-            System.out.println(key + ": " + value.stream()
-                    .map(Tile::toString)
-                    .collect(Collectors.joining(", ")));
-        });
+    public boolean contains(Tile tile) {
+        return tiles.contains(tile);
     }
+
+    public int tileCount() {
+        return tiles.stream()
+                    .filter(tile -> !(tile instanceof Joker))
+                    .mapToInt(Tile::getNumber)
+                    .sum();
+    }
+
+    public int jokerCount() {
+        return (int) tiles.stream()
+                          .filter(tile -> tile instanceof Joker)
+                          .count();
+    }
+
 
     @Override
     public String toString() {
         return "Hand: " + tiles.toString();
     }
 
-    public void setTiles(List<Tile> tiles) {
-        this.tiles = tiles;
+    public void setTiles(List<Tile> newTiles) {
+        if (newTiles == null) {
+            throw new IllegalArgumentException("Tile list cannot be null.");
+        }
+        // Clear the current tiles list
+        this.tiles.clear();
+        // Deep copy the newTiles to avoid mutable external references affecting the hand
+        for (Tile tile : newTiles) {
+            if (tile instanceof Joker) {
+                Joker originalJoker = (Joker) tile;
+                Joker newJoker = new Joker();
+                newJoker.setPlaceHolder(originalJoker.getPlaceHolder());
+                this.tiles.add(newJoker);
+            } else {
+                this.tiles.add(new Tile(tile.getNumber(), tile.getColor()));
+            }
+        }
     }
 }

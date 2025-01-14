@@ -13,6 +13,7 @@ public class GameManager {
     private Timer turnTimer;
     private static final int TURN_TIME_LIMIT = 30;
     private Game game;
+    private BoardController boardController;
 
     public GameManager(Game game, Board board, Deck deck, List<Player> players) {
         this.board = board;
@@ -21,12 +22,17 @@ public class GameManager {
         this.players = players;
         this.currentPlayerIndex = 0;
         this.turnTimer = new Timer();
+        this.boardController = new BoardController(board); // Initialize BoardController
     }
+
+
+    // Set: 1 2  3 /  3 4 5     123  345
+    // place RED 3 in set 1
 
     public void nextTurn() {
         Player currentPlayer = players.get(currentPlayerIndex);
         System.out.println("It's " + currentPlayer.getName() + "'s turn. You have 30 seconds!");
-        displayBoard();
+        boardController.displayBoard();
         System.out.println(currentPlayer.getName() + " hand: " + currentPlayer.getHand().getTiles());
 
         // Store the original state of the board and hand to allow reverting
@@ -37,7 +43,13 @@ public class GameManager {
 
         List<Tile> originalHand = new ArrayList<>();
         for (Tile tile : currentPlayer.getHand().getTiles()) {
-            originalHand.add(new Tile(tile.getNumber(), tile.getColor(), tile.isJoker())); // Deep copy
+            if (tile instanceof Joker) {
+                Joker j = new Joker();
+                j.setPlaceHolder(((Joker) tile).getPlaceHolder());
+                originalHand.add(j);
+            } else {
+                originalHand.add(new Tile(tile.getNumber(), tile.getColor())); // Deep copy
+            }
         }
 
         Scanner scanner = new Scanner(System.in);
@@ -54,9 +66,19 @@ public class GameManager {
             } else if (input.startsWith("place set")) {
                 List<Tile> tilesToPlace = parseTiles(input.replace("place set", "").trim());
                 if (!tilesToPlace.isEmpty()) {
-                    if (currentPlayer.getHand().getTiles().containsAll(tilesToPlace)) {
+                    // Check if the player has all the tiles
+                    boolean hasAllTiles = tilesToPlace.stream().allMatch(tile ->
+                            currentPlayer.getHand().getTiles().stream().anyMatch(t -> t.equals(tile))
+                    );
+
+                    if (hasAllTiles) {
                         if (board.addNewSet(tilesToPlace)) {
-                            currentPlayer.getHand().getTiles().removeAll(tilesToPlace);
+                            // Remove the tiles from the player's hand
+                            for (Tile tile : tilesToPlace) {
+                                if (!currentPlayer.getHand().removeTile(tile)) {
+                                    System.out.println("Failed to remove tile from hand: " + tile);
+                                }
+                            }
                             System.out.println("Set placed successfully: " + tilesToPlace);
                             placedSet = true;
                         } else {
@@ -86,36 +108,41 @@ public class GameManager {
                 System.out.println("The deck is empty. No tiles to draw.");
             }
         }
+
+        // Validate board state after the turn
         if (!board.isValid()) {
             System.out.println("Invalid modifications to the board! Reverting to the original state.");
             revertState(originalBoardState, originalHand, currentPlayer);
         } else {
             System.out.println("Board modifications are valid. Turn ended successfully.");
         }
+
         moveToNextPlayer();
     }
+
 
     private void moveToNextPlayer() {
         currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
     }
 
     private void revertState(List<Set> originalSets, List<Tile> originalHand, Player player) {
-        board.setSets(originalSets); // Reset the board to the original state
-        player.getHand().setTiles(originalHand); // Reset the player's hand
-    }
+        board.setSets(originalSets);
 
-    private void displayBoard() {
-        System.out.println("Current board:");
-        if (board.getSets().isEmpty()) {
-            System.out.println("The board is empty.");
-        } else {
-            int setNumber = 1;
-            for (Set set : board.getSets()) {
-                System.out.println("Set " + setNumber + ": " + set.getTiles());
-                setNumber++;
+        List<Tile> copiedHand = new ArrayList<>();
+        for (Tile tile : originalHand) {
+            if (tile instanceof Joker) {
+                Joker joker = (Joker) tile;
+                Joker copiedJoker = new Joker();
+                copiedJoker.setPlaceHolder(joker.getPlaceHolder());
+                copiedHand.add(copiedJoker);
+            } else {
+                copiedHand.add(new Tile(tile.getNumber(), tile.getColor()));
             }
         }
+        player.getHand().setTiles(copiedHand);
     }
+
+
 
     private List<Tile> parseTiles(String input) {
         List<Tile> tiles = new ArrayList<>();
@@ -126,9 +153,13 @@ public class GameManager {
             String[] tileDescriptions = input.split(", ");
             for (String desc : tileDescriptions) {
                 String[] parts = desc.split(" ");
-                int number = Integer.parseInt(parts[1]);
                 String color = parts[0];
-                tiles.add(new Tile(number, color, false));
+                if (color.equalsIgnoreCase("JOKER")) {
+                    tiles.add(new Joker());
+                } else {
+                    int number = Integer.parseInt(parts[1]);
+                    tiles.add(new Tile(number, color));
+                }
             }
         } catch (Exception e) {
             System.out.println("Error parsing tiles: " + e.getMessage());

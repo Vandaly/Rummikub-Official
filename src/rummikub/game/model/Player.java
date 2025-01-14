@@ -7,11 +7,13 @@ public abstract class Player {
     protected Hand hand;
     protected final String name;
     private int score;
+    private boolean hasPlayedInitialMeld;
 
     public Player(String name) {
         this.name = name;
         this.hand = new Hand(new ArrayList<>());
         this.score = 0;
+        this.hasPlayedInitialMeld = false;
     }
 
     public String getName() {
@@ -30,29 +32,41 @@ public abstract class Player {
         this.score = score;
     }
 
-    /**
-     * Adds a tile to the player's hand.
-     * @param tile The tile to be added.
-     */
-    public void drawTile(Tile tile){
+    public boolean hasPlayedInitialMeld() {
+        return hasPlayedInitialMeld;
+    }
+
+    public void setPlayedInitialMeld(boolean hasPlayed) {
+        this.hasPlayedInitialMeld = hasPlayed;
+    }
+
+    public void drawTile(Tile tile) {
         if (tile != null) {
             hand.addTile(tile);
         }
     }
 
-    /**
-     * Calculates the player's score based on the rules of Rummikub.
-     * @param players The list of all players in the game.
-     * @param winner The player who called "Rummikub!" or has the lowest rack value if no one can play.
-     * @param jokerPenalty The penalty value for each joker left on a player's rack.
-     */
+    public boolean hasTile(Tile tile) {
+        return hand.contains(tile);
+    }
+
+    public boolean removeTileFromRack(Tile tile) {
+        return hand.removeTile(tile);
+    }
+
+    public void useTileFromRack(Tile tile) {
+        if (hasTile(tile)) {
+            removeTileFromRack(tile);
+        }
+    }
+
     public void calculateScore(List<Player> players, Player winner, int jokerPenalty) {
         int totalScore = 0;
 
         for (Player player : players) {
             if (player != winner) {
-                int penalty = player.hand.jokerCount() * 30;
-                penalty += player.hand.tileCount();
+                int penalty = player.hand.jokerCount() * jokerPenalty;  // Assume jokerCount() returns the number of Jokers
+                penalty += player.hand.tileCount();  // Assume tileCount() returns the sum of all tile values
                 player.score -= penalty;
                 totalScore += penalty;
             }
@@ -61,28 +75,28 @@ public abstract class Player {
         winner.score += totalScore;
     }
 
-
-    /**
-     * Determines if the player is a computer-controlled player.
-     * @return false by default; override in subclasses if necessary.
-     */
     public boolean isComputerPlayer() {
         return false;
     }
 
-    /**
-     * Checks if the player has won by verifying if their hand is empty.
-     * @return true if the hand is empty, false otherwise.
-     */
     public boolean hasWon() {
         return hand.isEmpty();
     }
 
-    /**
-     * Attempts to play a tile on the board.
-     * @param tile The tile to be played.
-     * @param board The board on which the tile is to be played.
-     * @return true if the tile was successfully played, false otherwise.
-     */
     public abstract boolean playTile(Tile tile, Board board);
+
+    /**
+     * Replaces a Joker on the board with a tile from the player's rack.
+     * @param joker The Joker to replace on the board.
+     * @param replacementTile The tile from the player's rack to replace the Joker.
+     * @param board The game board where the replacement takes place.
+     * @return true if the replacement was successful, false otherwise.
+     */
+    public boolean replaceJoker(Joker joker, Tile replacementTile, Board board) {
+        if (hasTile(replacementTile) && board.replaceJoker(joker, replacementTile)) {
+            useTileFromRack(replacementTile);
+            return true;
+        }
+        return false;
+    }
 }

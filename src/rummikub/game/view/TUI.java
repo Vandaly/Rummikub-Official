@@ -5,9 +5,8 @@ import rummikub.game.model.Game;
 import rummikub.game.model.Player;
 import rummikub.game.model.Tile;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
+
 
 public class TUI {
     public static void main(String[] args) {
