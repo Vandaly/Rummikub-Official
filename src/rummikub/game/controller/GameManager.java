@@ -22,7 +22,7 @@ public class GameManager {
         this.players = players;
         this.currentPlayerIndex = 0;
         this.turnTimer = new Timer();
-        this.boardController = new BoardController(board); // Initialize BoardController
+        this.boardController = new BoardController(board);
     }
 
 
@@ -143,7 +143,6 @@ public class GameManager {
     }
 
 
-
     private List<Tile> parseTiles(String input) {
         List<Tile> tiles = new ArrayList<>();
         if (input == null || input.isBlank()) {
@@ -166,7 +165,6 @@ public class GameManager {
         }
         return tiles;
     }
-
 
 
 }
