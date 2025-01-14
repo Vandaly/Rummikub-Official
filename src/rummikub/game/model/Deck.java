@@ -12,18 +12,15 @@ public class Deck {
     public Deck() {
         tiles = new ArrayList<>();
         String[] colors = {"RED", "BLUE", "YELLOW", "BLACK"};
-
-        // Add 2 sets of tiles numbered 1 to 13 in each color
         for (String color : colors) {
             for (int i = 1; i <= 13; i++) {
-                tiles.add(new Tile(i, color)); // First set
-                tiles.add(new Tile(i, color)); // Second set
+                tiles.add(new Tile(i, color));
+                tiles.add(new Tile(i, color));
             }
         }
 
-        // Add 2 jokers
-        tiles.add(new Joker()); // Joker 1
-        tiles.add(new Joker()); // Joker 2
+        tiles.add(new Joker());
+        tiles.add(new Joker());
     }
 
     public void shuffle() {

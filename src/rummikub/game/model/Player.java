@@ -65,8 +65,8 @@ public abstract class Player {
 
         for (Player player : players) {
             if (player != winner) {
-                int penalty = player.hand.jokerCount() * jokerPenalty;  // Assume jokerCount() returns the number of Jokers
-                penalty += player.hand.tileCount();  // Assume tileCount() returns the sum of all tile values
+                int penalty = player.hand.jokerCount() * jokerPenalty;
+                penalty += player.hand.tileCount();
                 player.score -= penalty;
                 totalScore += penalty;
             }

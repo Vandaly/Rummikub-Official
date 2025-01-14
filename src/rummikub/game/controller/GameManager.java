@@ -168,32 +168,5 @@ public class GameManager {
     }
 
 
-    public Board getBoard() {
-        return board;
-    }
-
-
-    public boolean modifyBoard(Player player, List<Tile> tilesFromBoard, List<Tile> tilesFromHand) {
-        List<Tile> combinedTiles = new ArrayList<>(tilesFromBoard);
-        combinedTiles.addAll(tilesFromHand);
-
-        List<Set> originalBoardState = new ArrayList<>();
-        for (Set set : board.getSets()) {
-            originalBoardState.add(new Set(new ArrayList<>(set.getTiles())));
-        }
-
-        List<Tile> removedTiles = board.removeTiles(tilesFromBoard);
-
-        if (board.addNewSet(combinedTiles)) {
-            player.getHand().getTiles().removeAll(tilesFromHand);
-            System.out.println("New set successfully added to the board: " + combinedTiles);
-            return true;
-        } else {
-            board.setSets(originalBoardState);
-            System.out.println("Invalid set. Reverting board state.");
-            return false;
-        }
-    }
-
 
 }

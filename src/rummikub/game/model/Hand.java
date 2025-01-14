@@ -59,9 +59,7 @@ public class Hand {
         if (newTiles == null) {
             throw new IllegalArgumentException("Tile list cannot be null.");
         }
-        // Clear the current tiles list
         this.tiles.clear();
-        // Deep copy the newTiles to avoid mutable external references affecting the hand
         for (Tile tile : newTiles) {
             if (tile instanceof Joker) {
                 Joker originalJoker = (Joker) tile;

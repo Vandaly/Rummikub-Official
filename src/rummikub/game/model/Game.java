@@ -1,6 +1,9 @@
 package rummikub.game.model;
 
+import rummikub.game.controller.BoardController;
+
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class Game {
@@ -18,13 +21,6 @@ public class Game {
         this.currentPlayer = players.get(currentPlayerIndex); // Start with the first player
     }
 
-    public Player getCurrentPlayer() {
-        return currentPlayer;
-    }
-
-    public void setCurrentPlayer(Player currentPlayer) {
-        this.currentPlayer = currentPlayer;
-    }
 
     public List<Player> getPlayers() {
         return players;
@@ -38,10 +34,6 @@ public class Game {
         return deck;
     }
 
-    public void nextTurn() {
-        currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
-        currentPlayer = players.get(currentPlayerIndex);
-    }
 
     public void setupGame() {
         deck.shuffle();
@@ -65,7 +57,7 @@ public class Game {
         System.out.println("Game Over!");
 
         Player winner = players.stream()
-                .min((p1, p2) -> Integer.compare(p1.getHand().getTiles().size(), p2.getHand().getTiles().size()))
+                .min(Comparator.comparingInt(p -> p.getHand().getTiles().size()))
                 .orElse(null);
 
         if (winner != null && winner.getHand().getTiles().isEmpty()) {

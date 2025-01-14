@@ -32,7 +32,7 @@ public class Joker extends Tile {
     public String toString() {
         return (placeHolder != null)
                 ? "JOKER(" + placeHolder.getColoredTile() + ")"
-                : "\u001B[35mJOKER\u001B[0m"; // Purple for Joker
+                : "\u001B[35mJOKER\u001B[0m";
     }
 
 
@@ -40,7 +40,7 @@ public class Joker extends Tile {
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof Joker)) return false;
-        return true; // All Joker instances are treated as equal
+        return true;
     }
 
 

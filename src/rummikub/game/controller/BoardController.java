@@ -4,25 +4,11 @@ import rummikub.game.model.Board;
 import rummikub.game.model.Set;
 import rummikub.game.model.Tile;
 
-import java.util.List;
-
 public class BoardController {
     private final Board board;
 
     public BoardController(Board board) {
         this.board = board;
-    }
-
-    public boolean addNewSet(List<Tile> tiles) {
-        Set newSet = new Set(tiles);
-        if (newSet.isValid()) {
-            board.getSets().add(newSet);
-            System.out.println("New set added to the board: " + newSet);
-            return true;
-        } else {
-            System.out.println("Invalid set. Cannot add to the board.");
-            return false;
-        }
     }
 
     public void displayBoard() {
@@ -42,4 +28,5 @@ public class BoardController {
         }
         System.out.println("===================================");
     }
+
 }
