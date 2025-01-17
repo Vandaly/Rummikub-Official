@@ -41,6 +41,7 @@ public class GameManager {
         Scanner scanner = new Scanner(System.in);
         boolean turnEnded = false;
         long turnStartTime = System.currentTimeMillis();
+        boolean hasPlacedTile = false;
 
         while (!turnEnded && (System.currentTimeMillis() - turnStartTime) < TURN_TIME_LIMIT * 1000) {
             System.out.println("Enter your action (e.g., 'place set RED 1, RED 2, RED 3' or 'end turn'): ");
@@ -48,7 +49,9 @@ public class GameManager {
 
             if (input.equalsIgnoreCase("end turn")) {
                 turnEnded = true;
+
             } else if (input.startsWith("place set")) {
+
                 List<Tile> tilesToPlace = parseTiles(input.replace("place set", "").trim());
                 if (!tilesToPlace.isEmpty() && currentPlayer.getHand().containsAll(tilesToPlace)) {
                     boolean isSameColor = isSetSameColor(tilesToPlace);
@@ -58,16 +61,14 @@ public class GameManager {
                             Joker joker = (Joker) tile;
 
                             if (isSameColor) {
-                                // Determine the single placeholder for a same-color run
                                 Tile placeholder = determineSinglePlaceholder(tilesToPlace);
                                 if (placeholder != null) {
                                     joker.setPlaceHolders(Collections.singletonList(placeholder));
+
                                 } else {
                                     System.out.println("No placeholder assigned to Joker (no gaps in the sequence).");
                                 }
-                            }
-                            else {
-                                // Assign multiple placeholders for a different-color group
+                            } else {
                                 List<Tile> placeholders = determineGroupPlaceholders(tilesToPlace);
                                 joker.setPlaceHolders(placeholders);
                             }
@@ -75,12 +76,46 @@ public class GameManager {
                     }
 
                     if (board.addNewSet(tilesToPlace)) {
-                        currentPlayer.getHand().getTiles().removeAll(tilesToPlace);
+                        List<Tile> updatedHand = new ArrayList<>(currentPlayer.getHand().getTiles());
+                        for (Tile tileToPlace : tilesToPlace) {
+                            boolean removed = false;
+
+                            for (int i = 0; i < updatedHand.size(); i++) {
+                                Tile handTile = updatedHand.get(i);
+
+                                if (handTile instanceof Joker && tileToPlace instanceof Joker) {
+                                    updatedHand.remove(i);
+                                    removed = true;
+                                    break;
+
+                                } else if (!(handTile instanceof Joker) && !(tileToPlace instanceof Joker)) {
+                                    if (handTile.getNumber() == tileToPlace.getNumber() &&
+                                            handTile.getColor().equals(tileToPlace.getColor())) {
+                                        updatedHand.remove(i);
+                                        removed = true;
+                                        break;
+                                    }
+                                }
+                            }
+
+                            if (!removed) {
+                                System.out.println("Failed to remove tile: " + tileToPlace);
+                            } else {
+                                System.out.println("Successfully removed tile: " + tileToPlace);
+                            }
+                        }
+
+                        currentPlayer.getHand().setTiles(updatedHand);
+                        System.out.println("Updated hand reference: " + currentPlayer.getHand().getTiles());
+
+
                         System.out.println("Set placed successfully: " + tilesToPlace);
                         System.out.println("Remaining hand: " + currentPlayer.getHand().getTiles());
+                        hasPlacedTile = true;
                     } else {
                         System.out.println("Invalid set! Could not place on the board.");
                     }
+
                 } else {
                     System.out.println("You do not have all the tiles you are trying to place in your hand!");
                 }
@@ -91,6 +126,16 @@ public class GameManager {
 
         if (!turnEnded) {
             System.out.println(currentPlayer.getName() + "'s time is up!");
+        }
+        if (!hasPlacedTile) {
+            Tile drawnTile = deck.drawTile();
+            if (drawnTile != null) {
+                currentPlayer.getHand().addTile(drawnTile);
+                System.out.println(currentPlayer.getName() + " drew a tile: " + drawnTile);
+                System.out.println("Updated hand: " + currentPlayer.getHand().getTiles());
+            } else {
+                System.out.println("The deck is empty! No tile could be drawn.");
+            }
         }
 
         if (board.isValid()) {
@@ -122,7 +167,6 @@ public class GameManager {
         List<Integer> numbers = new ArrayList<>();
         String color = null;
 
-        // Collect numbers and determine the color
         for (Tile tile : tiles) {
             if (!(tile instanceof Joker)) {
                 numbers.add(tile.getNumber());
@@ -132,27 +176,23 @@ public class GameManager {
 
         if (numbers.isEmpty() || color == null) {
             System.out.println("Error: No valid non-Joker tiles to determine placeholders.");
-            return null; // No valid placeholder can be determined
+            return null;
         }
 
-        // Sort the numbers to check for gaps
         Collections.sort(numbers);
 
         for (int i = 0; i < numbers.size() - 1; i++) {
             int current = numbers.get(i);
             int next = numbers.get(i + 1);
 
-            // If there is a gap, return the missing number
             if (next - current > 1) {
                 return new Tile(current + 1, color);
             }
         }
 
-        // If no gaps, return null (Joker is not needed to fill any gaps)
         System.out.println("No gap detected in sequence.");
         return null;
     }
-
 
 
     private List<Tile> determineGroupPlaceholders(List<Tile> tiles) {
@@ -162,7 +202,7 @@ public class GameManager {
         for (Tile tile : tiles) {
             if (!(tile instanceof Joker)) {
                 existingColors.add(tile.getColor());
-                groupNumber = tile.getNumber(); // All tiles in a group share the same number
+                groupNumber = tile.getNumber();
             }
         }
 

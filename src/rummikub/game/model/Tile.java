@@ -61,28 +61,17 @@ public class Tile {
 
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            System.out.println("Comparing same instances: " + this);
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            System.out.println("Different classes or null: " + this + " and " + o);
-            return false;
-        }
-        Tile tile = (Tile) o;
-        boolean result = number == tile.number && Objects.equals(color, tile.color);
-        System.out.println("Comparing " + this + " to " + tile + ": " + result);
-        return result;
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Tile tile = (Tile) obj;
+        return number == tile.number && Objects.equals(color, tile.color);
     }
 
     @Override
     public int hashCode() {
-        int hash = Objects.hash(number, color);
-        System.out.println("Hashcode for " + this + ": " + hash);
-        return hash;
+        return Objects.hash(number, color);
     }
-
 
 
 }
