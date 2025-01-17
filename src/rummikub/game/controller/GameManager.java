@@ -49,8 +49,31 @@ public class GameManager {
             if (input.equalsIgnoreCase("end turn")) {
                 turnEnded = true;
             } else if (input.startsWith("place set")) {
-                List<Tile> tilesToPlace = parseTiles(input.replace("place set ", ""), currentPlayer.getHand().getTiles());
+                List<Tile> tilesToPlace = parseTiles(input.replace("place set", "").trim());
                 if (!tilesToPlace.isEmpty() && currentPlayer.getHand().containsAll(tilesToPlace)) {
+                    boolean isSameColor = isSetSameColor(tilesToPlace);
+
+                    for (Tile tile : tilesToPlace) {
+                        if (tile instanceof Joker) {
+                            Joker joker = (Joker) tile;
+
+                            if (isSameColor) {
+                                // Determine the single placeholder for a same-color run
+                                Tile placeholder = determineSinglePlaceholder(tilesToPlace);
+                                if (placeholder != null) {
+                                    joker.setPlaceHolders(Collections.singletonList(placeholder));
+                                } else {
+                                    System.out.println("No placeholder assigned to Joker (no gaps in the sequence).");
+                                }
+                            }
+                            else {
+                                // Assign multiple placeholders for a different-color group
+                                List<Tile> placeholders = determineGroupPlaceholders(tilesToPlace);
+                                joker.setPlaceHolders(placeholders);
+                            }
+                        }
+                    }
+
                     if (board.addNewSet(tilesToPlace)) {
                         currentPlayer.getHand().getTiles().removeAll(tilesToPlace);
                         System.out.println("Set placed successfully: " + tilesToPlace);
@@ -78,6 +101,79 @@ public class GameManager {
         }
 
         moveToNextPlayer();
+    }
+
+
+    private boolean isSetSameColor(List<Tile> tiles) {
+        String color = null;
+        for (Tile tile : tiles) {
+            if (!(tile instanceof Joker)) {
+                if (color == null) {
+                    color = tile.getColor();
+                } else if (!color.equals(tile.getColor())) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private Tile determineSinglePlaceholder(List<Tile> tiles) {
+        List<Integer> numbers = new ArrayList<>();
+        String color = null;
+
+        // Collect numbers and determine the color
+        for (Tile tile : tiles) {
+            if (!(tile instanceof Joker)) {
+                numbers.add(tile.getNumber());
+                color = tile.getColor();
+            }
+        }
+
+        if (numbers.isEmpty() || color == null) {
+            System.out.println("Error: No valid non-Joker tiles to determine placeholders.");
+            return null; // No valid placeholder can be determined
+        }
+
+        // Sort the numbers to check for gaps
+        Collections.sort(numbers);
+
+        for (int i = 0; i < numbers.size() - 1; i++) {
+            int current = numbers.get(i);
+            int next = numbers.get(i + 1);
+
+            // If there is a gap, return the missing number
+            if (next - current > 1) {
+                return new Tile(current + 1, color);
+            }
+        }
+
+        // If no gaps, return null (Joker is not needed to fill any gaps)
+        System.out.println("No gap detected in sequence.");
+        return null;
+    }
+
+
+
+    private List<Tile> determineGroupPlaceholders(List<Tile> tiles) {
+        List<String> existingColors = new ArrayList<>();
+        int groupNumber = -1;
+
+        for (Tile tile : tiles) {
+            if (!(tile instanceof Joker)) {
+                existingColors.add(tile.getColor());
+                groupNumber = tile.getNumber(); // All tiles in a group share the same number
+            }
+        }
+
+        List<Tile> placeholders = new ArrayList<>();
+        for (String color : Arrays.asList("RED", "BLUE", "YELLOW", "BLACK")) {
+            if (!existingColors.contains(color)) {
+                placeholders.add(new Tile(groupNumber, color));
+            }
+        }
+
+        return placeholders;
     }
 
 
@@ -109,8 +205,6 @@ public class GameManager {
     }
 
 
-
-
     private void moveToNextPlayer() {
         currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
     }
@@ -133,27 +227,28 @@ public class GameManager {
     }
 
 
-
-    private List<Tile> parseTiles(String input, List<Tile> handTiles) {
-        List<Tile> tilesToPlace = new ArrayList<>();
-        String[] tileDescriptions = input.split(", ");
-        for (String desc : tileDescriptions) {
-            String[] parts = desc.split(" ");
-            String color = parts[0];
-            int number = Integer.parseInt(parts[1]);
-            Tile tile = handTiles.stream()
-                    .filter(t -> t.getColor().equalsIgnoreCase(color) && t.getNumber() == number)
-                    .findFirst()
-                    .orElse(null);
-            if (tile != null) {
-                tilesToPlace.add(tile);
-            } else {
-                System.out.println("Tile " + color + " " + number + " not found in hand.");
-            }
+    private List<Tile> parseTiles(String input) {
+        List<Tile> tiles = new ArrayList<>();
+        if (input == null || input.isBlank()) {
+            return tiles;
         }
-        return tilesToPlace;
+        try {
+            String[] tileDescriptions = input.split(", ");
+            for (String desc : tileDescriptions) {
+                String[] parts = desc.split(" ");
+                String color = parts[0];
+                if (color.equalsIgnoreCase("JOKER")) {
+                    tiles.add(new Joker());
+                } else {
+                    int number = Integer.parseInt(parts[1]);
+                    tiles.add(new Tile(number, color));
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Error parsing tiles: " + e.getMessage());
+        }
+        return tiles;
     }
-
 
 
 }
