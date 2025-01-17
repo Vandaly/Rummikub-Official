@@ -1,24 +1,30 @@
 package rummikub.game.model;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
 public class Joker extends Tile {
 
-    private Tile placeHolder;
+    private List<Tile> placeHolders;
     private boolean isUsed;
 
     public Joker() {
-        this.placeHolder = null;
+        this.placeHolders = new ArrayList<>();
         this.isUsed = false;
     }
 
-
-    public Tile getPlaceHolder() {
-        return placeHolder;
+    public List<Tile> getPlaceHolders() {
+        return placeHolders;
     }
 
-    public void setPlaceHolder(Tile placeHolder) {
-        this.placeHolder = placeHolder;
+    public void setPlaceHolders(List<Tile> placeHolders) {
+        this.placeHolders = new ArrayList<>(placeHolders);
     }
 
+    public void addPlaceHolder(Tile placeHolder) {
+        this.placeHolders.add(placeHolder);
+    }
 
     public boolean isUsed() {
         return isUsed;
@@ -30,29 +36,39 @@ public class Joker extends Tile {
 
     @Override
     public String toString() {
-        return (placeHolder != null)
-                ? "JOKER(" + placeHolder.getColoredTile() + ")"
-                : "\u001B[35mJOKER\u001B[0m";
+        if (placeHolders.isEmpty()) {
+            return "\u001B[35mJOKER\u001B[0m";
+        }
+        StringBuilder placeholdersText = new StringBuilder("JOKER(");
+        placeHolders.forEach(tile -> placeholdersText.append(tile.getColoredTile()).append(", "));
+        placeholdersText.setLength(placeholdersText.length() - 2);
+        placeholdersText.append(")");
+        return placeholdersText.toString();
     }
-
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (!(obj instanceof Joker)) return false;
-        return true;
+    public boolean equals(Object o) {
+        if (!super.equals(o)) {
+            System.out.println("Superclass equals failed for: " + this + " and " + o);
+            return false;
+        }
+        Joker joker = (Joker) o;
+        boolean result = super.equals(o) && Objects.equals(placeHolders, joker.placeHolders);
+        System.out.println("Comparing " + this + " to " + joker + " with placeholders: " + result);
+        return result;
     }
-
 
     @Override
     public int hashCode() {
-        return placeHolder != null ? placeHolder.hashCode() : 0;
+        int hash = Objects.hash(super.hashCode(), placeHolders);
+        System.out.println("Hashcode for " + this + " with placeholders: " + hash);
+        return hash;
     }
 
-    public void clearPlaceHolder() {
-        this.placeHolder = null;
+
+    public void clearPlaceHolders() {
+        this.placeHolders.clear();
         this.isUsed = false;
     }
-
 
 }

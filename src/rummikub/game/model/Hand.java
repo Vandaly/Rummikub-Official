@@ -64,11 +64,20 @@ public class Hand {
             if (tile instanceof Joker) {
                 Joker originalJoker = (Joker) tile;
                 Joker newJoker = new Joker();
-                newJoker.setPlaceHolder(originalJoker.getPlaceHolder());
+                List<Tile> copiedPlaceholders = new ArrayList<>();
+                for (Tile placeholder : originalJoker.getPlaceHolders()) {
+                    copiedPlaceholders.add(new Tile(placeholder.getNumber(), placeholder.getColor()));
+                }
+                newJoker.setPlaceHolders(copiedPlaceholders);
                 this.tiles.add(newJoker);
             } else {
                 this.tiles.add(new Tile(tile.getNumber(), tile.getColor()));
             }
         }
     }
+
+    public boolean containsAll(List<Tile> tilesToCheck) {
+        return tiles.containsAll(tilesToCheck);
+    }
+
 }

@@ -35,26 +35,11 @@ public class GameManager {
         boardController.displayBoard();
         System.out.println(currentPlayer.getName() + " hand: " + currentPlayer.getHand().getTiles());
 
-        // Store the original state of the board and hand to allow reverting
-        List<Set> originalBoardState = new ArrayList<>();
-        for (Set set : board.getSets()) {
-            originalBoardState.add(new Set(new ArrayList<>(set.getTiles()))); // Deep copy of each set
-        }
-
-        List<Tile> originalHand = new ArrayList<>();
-        for (Tile tile : currentPlayer.getHand().getTiles()) {
-            if (tile instanceof Joker) {
-                Joker j = new Joker();
-                j.setPlaceHolder(((Joker) tile).getPlaceHolder());
-                originalHand.add(j);
-            } else {
-                originalHand.add(new Tile(tile.getNumber(), tile.getColor())); // Deep copy
-            }
-        }
+        List<Set> originalBoardState = deepCopyBoardSets(board.getSets());
+        List<Tile> originalHand = deepCopyPlayerHand(currentPlayer.getHand().getTiles());
 
         Scanner scanner = new Scanner(System.in);
         boolean turnEnded = false;
-        boolean placedSet = false;
         long turnStartTime = System.currentTimeMillis();
 
         while (!turnEnded && (System.currentTimeMillis() - turnStartTime) < TURN_TIME_LIMIT * 1000) {
@@ -64,32 +49,18 @@ public class GameManager {
             if (input.equalsIgnoreCase("end turn")) {
                 turnEnded = true;
             } else if (input.startsWith("place set")) {
-                List<Tile> tilesToPlace = parseTiles(input.replace("place set", "").trim());
-                if (!tilesToPlace.isEmpty()) {
-                    // Check if the player has all the tiles
-                    boolean hasAllTiles = tilesToPlace.stream().allMatch(tile ->
-                            currentPlayer.getHand().getTiles().stream().anyMatch(t -> t.equals(tile))
-                    );
-
-                    if (hasAllTiles) {
-                        if (board.addNewSet(tilesToPlace)) {
-                            // Remove the tiles from the player's hand
-                            for (Tile tile : tilesToPlace) {
-                                if (!currentPlayer.getHand().removeTile(tile)) {
-                                    System.out.println("Failed to remove tile from hand: " + tile);
-                                }
-                            }
-                            System.out.println("Set placed successfully: " + tilesToPlace);
-                            placedSet = true;
-                        } else {
-                            System.out.println("Invalid set! Could not place on the board.");
-                        }
+                List<Tile> tilesToPlace = parseTiles(input.replace("place set ", ""), currentPlayer.getHand().getTiles());
+                if (!tilesToPlace.isEmpty() && currentPlayer.getHand().containsAll(tilesToPlace)) {
+                    if (board.addNewSet(tilesToPlace)) {
+                        currentPlayer.getHand().getTiles().removeAll(tilesToPlace);
+                        System.out.println("Set placed successfully: " + tilesToPlace);
+                        System.out.println("Remaining hand: " + currentPlayer.getHand().getTiles());
                     } else {
-                        System.out.println("You do not have all the tiles you are trying to place in your hand!");
+                        System.out.println("Invalid set! Could not place on the board.");
                     }
+                } else {
+                    System.out.println("You do not have all the tiles you are trying to place in your hand!");
                 }
-            } else if (input.startsWith("manipulate board")) {
-                System.out.println("Enter the tiles to remove and modify. This feature depends on additional implementation.");
             } else {
                 System.out.println("Unknown command. Try again.");
             }
@@ -99,26 +70,45 @@ public class GameManager {
             System.out.println(currentPlayer.getName() + "'s time is up!");
         }
 
-        if (!placedSet) {
-            if (!deck.isEmpty()) {
-                Tile drawnTile = deck.drawTile();
-                currentPlayer.getHand().addTile(drawnTile);
-                System.out.println(currentPlayer.getName() + " did not place any set and drew a tile: " + drawnTile);
-            } else {
-                System.out.println("The deck is empty. No tiles to draw.");
-            }
-        }
-
-        // Validate board state after the turn
-        if (!board.isValid()) {
+        if (board.isValid()) {
+            System.out.println("Board modifications are valid. Turn ended successfully.");
+        } else {
             System.out.println("Invalid modifications to the board! Reverting to the original state.");
             revertState(originalBoardState, originalHand, currentPlayer);
-        } else {
-            System.out.println("Board modifications are valid. Turn ended successfully.");
         }
 
         moveToNextPlayer();
     }
+
+
+    private List<Set> deepCopyBoardSets(List<Set> originalSets) {
+        List<Set> copiedSets = new ArrayList<>();
+        for (Set set : originalSets) {
+            copiedSets.add(new Set(new ArrayList<>(set.getTiles())));
+        }
+        return copiedSets;
+    }
+
+    private List<Tile> deepCopyPlayerHand(List<Tile> originalHand) {
+        List<Tile> copiedHand = new ArrayList<>();
+        for (Tile tile : originalHand) {
+            if (tile instanceof Joker) {
+                Joker originalJoker = (Joker) tile;
+                Joker copiedJoker = new Joker();
+                List<Tile> copiedPlaceholders = new ArrayList<>();
+                for (Tile placeholder : originalJoker.getPlaceHolders()) {
+                    copiedPlaceholders.add(new Tile(placeholder.getNumber(), placeholder.getColor()));
+                }
+                copiedJoker.setPlaceHolders(copiedPlaceholders);
+                copiedHand.add(copiedJoker);
+            } else {
+                copiedHand.add(new Tile(tile.getNumber(), tile.getColor()));
+            }
+        }
+        return copiedHand;
+    }
+
+
 
 
     private void moveToNextPlayer() {
@@ -131,9 +121,9 @@ public class GameManager {
         List<Tile> copiedHand = new ArrayList<>();
         for (Tile tile : originalHand) {
             if (tile instanceof Joker) {
-                Joker joker = (Joker) tile;
+                Joker originalJoker = (Joker) tile;
                 Joker copiedJoker = new Joker();
-                copiedJoker.setPlaceHolder(joker.getPlaceHolder());
+                copiedJoker.setPlaceHolders(new ArrayList<>(originalJoker.getPlaceHolders()));
                 copiedHand.add(copiedJoker);
             } else {
                 copiedHand.add(new Tile(tile.getNumber(), tile.getColor()));
@@ -143,28 +133,27 @@ public class GameManager {
     }
 
 
-    private List<Tile> parseTiles(String input) {
-        List<Tile> tiles = new ArrayList<>();
-        if (input == null || input.isBlank()) {
-            return tiles;
-        }
-        try {
-            String[] tileDescriptions = input.split(", ");
-            for (String desc : tileDescriptions) {
-                String[] parts = desc.split(" ");
-                String color = parts[0];
-                if (color.equalsIgnoreCase("JOKER")) {
-                    tiles.add(new Joker());
-                } else {
-                    int number = Integer.parseInt(parts[1]);
-                    tiles.add(new Tile(number, color));
-                }
+
+    private List<Tile> parseTiles(String input, List<Tile> handTiles) {
+        List<Tile> tilesToPlace = new ArrayList<>();
+        String[] tileDescriptions = input.split(", ");
+        for (String desc : tileDescriptions) {
+            String[] parts = desc.split(" ");
+            String color = parts[0];
+            int number = Integer.parseInt(parts[1]);
+            Tile tile = handTiles.stream()
+                    .filter(t -> t.getColor().equalsIgnoreCase(color) && t.getNumber() == number)
+                    .findFirst()
+                    .orElse(null);
+            if (tile != null) {
+                tilesToPlace.add(tile);
+            } else {
+                System.out.println("Tile " + color + " " + number + " not found in hand.");
             }
-        } catch (Exception e) {
-            System.out.println("Error parsing tiles: " + e.getMessage());
         }
-        return tiles;
+        return tilesToPlace;
     }
+
 
 
 }

@@ -92,11 +92,4 @@ public abstract class Player {
      * @param board The game board where the replacement takes place.
      * @return true if the replacement was successful, false otherwise.
      */
-    public boolean replaceJoker(Joker joker, Tile replacementTile, Board board) {
-        if (hasTile(replacementTile) && board.replaceJoker(joker, replacementTile)) {
-            useTileFromRack(replacementTile);
-            return true;
-        }
-        return false;
-    }
 }
