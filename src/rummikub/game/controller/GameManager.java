@@ -15,7 +15,6 @@ public class GameManager {
     private Game game;
     private BoardController boardController;
     private PlayerController playerController;
-    private Player player;// Added PlayerController
 
 
     public GameManager(Game game, Board board, Deck deck, List<Player> players) {
@@ -26,7 +25,7 @@ public class GameManager {
         this.currentPlayerIndex = 0;
         this.turnTimer = new Timer();
         this.boardController = new BoardController(board);
-        this.playerController=new PlayerController();
+        this.playerController = new PlayerController();
     }
 
 
@@ -40,18 +39,20 @@ public class GameManager {
         System.out.println(currentPlayer.getName() + " hand: " + currentPlayer.getHand().getTiles());
 
         List<Set> originalBoardState = boardController.deepCopyBoardSets(board.getSets());
+        List<Tile> originalHand = playerController.deepCopyHand(currentPlayer.getHand().getTiles());
         boolean hasPlacedTile = false;
 
         Scanner scanner = new Scanner(System.in);
         long turnStartTime = System.currentTimeMillis();
 
-
         while ((System.currentTimeMillis() - turnStartTime) < TURN_TIME_LIMIT * 1000) {
-            System.out.println("Enter your action (e.g., 'place set RED 1, RED 2, RED 3' or 'end turn'): ");
+            System.out.println("Enter your action (e.g., 'on set 1 add BLUE 5', 'place set RED 1, RED 2, RED 3', or 'end turn'): ");
             String input = scanner.nextLine();
 
             if (input.equalsIgnoreCase("end turn")) {
                 break;
+            } else if (input.startsWith("on set")) {
+                hasPlacedTile = handleAddToSet(input, currentPlayer);
             } else if (input.startsWith("place set")) {
                 List<Tile> tilesToPlace = parseTiles(input.replace("place set", "").trim());
                 if (!tilesToPlace.isEmpty() && currentPlayer.getHand().containsAll(tilesToPlace)) {
@@ -83,25 +84,24 @@ public class GameManager {
         moveToNextPlayer();
     }
 
+    private boolean handleAddToSet(String input, Player currentPlayer) {
+        try {
+            String[] parts = input.split(" ", 5);
+            int setIndex = Integer.parseInt(parts[2]) - 1;
+            Tile tileToAdd = parseTiles(parts[4]).get(0);
 
-    private void removeTilesFromHand(Player currentPlayer, List<Tile> tilesToPlace) {
-        List<Tile> updatedHand = new ArrayList<>(currentPlayer.getHand().getTiles());
-        for (Tile tileToPlace : tilesToPlace) {
-            boolean removed = updatedHand.removeIf(handTile ->
-                    (handTile instanceof Joker && tileToPlace instanceof Joker) ||
-                            (!(handTile instanceof Joker) && !(tileToPlace instanceof Joker) &&
-                                    handTile.getNumber() == tileToPlace.getNumber() &&
-                                    handTile.getColor().equals(tileToPlace.getColor()))
-            );
-
-            if (!removed) {
-                System.out.println("Failed to remove tile: " + tileToPlace);
+            if (boardController.addTileToSet(board, setIndex, tileToAdd)) {
+                playerController.removeTilesFromHand(currentPlayer, List.of(tileToAdd));
+                System.out.println("Tile " + tileToAdd + " successfully added to set " + (setIndex + 1));
+                return true;
             } else {
-                System.out.println("Successfully removed tile: " + tileToPlace);
+                System.out.println("Invalid addition. Tile " + tileToAdd + " cannot be added to set " + (setIndex + 1));
+                return false;
             }
+        } catch (Exception e) {
+            System.out.println("Error processing command: " + e.getMessage());
+            return false;
         }
-        currentPlayer.getHand().setTiles(updatedHand);
-        System.out.println("Updated hand: " + currentPlayer.getHand().getTiles());
     }
 
 

@@ -33,7 +33,6 @@ public class Board {
             return false;
         }
 
-        // No more placeholder logic here - GameManager handles it
         sets.add(newSet);
         return true;
     }

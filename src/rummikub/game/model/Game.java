@@ -18,7 +18,7 @@ public class Game {
         this.board = new Board();
         this.deck = new Deck();
         this.currentPlayerIndex = 0;
-        this.currentPlayer = players.get(currentPlayerIndex); // Start with the first player
+        this.currentPlayer = players.get(currentPlayerIndex);
     }
 
 

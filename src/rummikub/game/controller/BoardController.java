@@ -5,10 +5,7 @@ import rummikub.game.model.Joker;
 import rummikub.game.model.Set;
 import rummikub.game.model.Tile;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 public class BoardController {
     private final Board board;
@@ -26,34 +23,45 @@ public class BoardController {
             for (Set set : board.getSets()) {
                 System.out.print("Set " + setNumber + ": ");
                 for (Tile tile : set.getTiles()) {
-                    System.out.print("[" + tile.toString() + "] "); // Handles Jokers via toString()
+                    System.out.print("[" + tile.toString() + "] ");
                 }
-                System.out.println(); // New line after each set
+                System.out.println();
                 setNumber++;
             }
         }
         System.out.println("===================================");
     }
 
+    public void assignJokerPlaceholders(List<Tile> tiles) {
+        boolean isSameColor = isSetSameColor(tiles);
 
-    public void assignJokerPlaceholders(List<Tile> tilesToPlace) {
-        boolean isSameColor = isSetSameColor(tilesToPlace);
-
-        for (Tile tile : tilesToPlace) {
+        for (Tile tile : tiles) {
             if (tile instanceof Joker) {
                 Joker joker = (Joker) tile;
+
                 if (isSameColor) {
-                    Tile placeholder = determineSinglePlaceholder(tilesToPlace);
+                    Tile placeholder = determineSinglePlaceholder(tiles);
                     if (placeholder != null) {
                         joker.setPlaceHolders(Collections.singletonList(placeholder));
+                        System.out.println("Assigned single placeholder to Joker: " + placeholder);
+                    } else {
+                        System.out.println("No valid placeholder found for Joker.");
+                        joker.setPlaceHolders(Collections.emptyList()); // Clear placeholder if invalid
                     }
                 } else {
-                    List<Tile> placeholders = determineGroupPlaceholders(tilesToPlace);
-                    joker.setPlaceHolders(placeholders);
+                    List<Tile> placeholders = determineGroupPlaceholders(tiles);
+                    if (!placeholders.isEmpty()) {
+                        joker.setPlaceHolders(placeholders);
+                        System.out.println("Assigned multiple placeholders to Joker: " + placeholders);
+                    } else {
+                        System.out.println("No valid placeholders found for group Joker.");
+                        joker.setPlaceHolders(Collections.emptyList());
+                    }
                 }
             }
         }
     }
+
 
     private boolean isSetSameColor(List<Tile> tiles) {
         String color = null;
@@ -68,7 +76,6 @@ public class BoardController {
         }
         return true;
     }
-
 
     private Tile determineSinglePlaceholder(List<Tile> tiles) {
         List<Integer> numbers = new ArrayList<>();
@@ -97,8 +104,14 @@ public class BoardController {
             }
         }
 
-        System.out.println("No gap detected in sequence.");
-        return null;
+        int first = numbers.get(0);
+        int last = numbers.get(numbers.size() - 1);
+
+        if (first > 1) {
+            return new Tile(first - 1, color);
+        }
+
+        return new Tile(last + 1, color);
     }
 
 
@@ -123,7 +136,6 @@ public class BoardController {
         return placeholders;
     }
 
-
     public List<Set> deepCopyBoardSets(List<Set> originalSets) {
         List<Set> copiedSets = new ArrayList<>();
         for (Set set : originalSets) {
@@ -136,10 +148,49 @@ public class BoardController {
         board.setSets(originalSets);
     }
 
+    public boolean addTileToSet(Board board, int setIndex, Tile tile) {
+        if (setIndex < 0 || setIndex >= board.getSets().size()) {
+            System.out.println("Invalid set index.");
+            return false;
+        }
+
+        Set targetSet = board.getSets().get(setIndex);
+
+        if (canAddTileToSet(targetSet, tile)) {
+            addTileInOrder(targetSet, tile);
+            return true;
+        } else {
+            System.out.println("Cannot add tile " + tile + " to set " + (setIndex + 1));
+            return false;
+        }
+    }
+
+    private void addTileInOrder(Set targetSet, Tile tile) {
+        List<Tile> tiles = targetSet.getTiles();
+
+        if (targetSet.isRun(tiles)) {
+            tiles.add(tile);
+
+            tiles.sort((t1, t2) -> {
+                int num1 = t1 instanceof Joker ? ((Joker) t1).getPlaceHolders().get(0).getNumber() : t1.getNumber();
+                int num2 = t2 instanceof Joker ? ((Joker) t2).getPlaceHolders().get(0).getNumber() : t2.getNumber();
+
+                return Integer.compare(num1, num2);
+            });
+        } else if (targetSet.isGroup(tiles)) {
+            tiles.add(tile);
+        }
+    }
+
+    private boolean canAddTileToSet(Set targetSet, Tile tile) {
+        List<Tile> tempSet = new ArrayList<>(targetSet.getTiles());
+        tempSet.add(tile);
+
+        return new Set(tempSet).isValid();
+    }
+
 
     public boolean validateBoard(Board board) {
         return board.isValid();
     }
-
-
 }

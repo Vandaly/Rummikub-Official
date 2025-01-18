@@ -40,7 +40,7 @@ public class Set {
     }
 
 
-    private boolean isRun(List<Tile> tiles) {
+    public boolean isRun(List<Tile> tiles) {
         if (tiles.size() < 3) {
             System.out.println("Invalid run: Less than 3 tiles.");
             return false;
@@ -93,7 +93,7 @@ public class Set {
     }
 
 
-    private boolean isGroup(List<Tile> tiles) {
+    public boolean isGroup(List<Tile> tiles) {
         if (tiles.size() < 3) {
             System.out.println("Invalid group: Less than 3 tiles.");
             return false;
