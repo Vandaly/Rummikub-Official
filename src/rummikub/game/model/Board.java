@@ -15,6 +15,19 @@ public class Board {
     public List<Set> getSets() {
         return new ArrayList<>(sets);
     }
+    public boolean isValidInitialMeld(List<Set> sets){
+        int sum = 0;
+        for(Set set:sets){
+            for(Tile tile:set.getTiles()) {
+                sum += !(tile instanceof Joker) ? tile.getNumber() : ((Joker) tile).getPlaceHolders().get(0).getNumber();
+            }
+        }
+        if (sum < 30){
+            System.out.println("Invalid set: Initial meld needs to have a total of 30");
+            return false;
+        }
+        return sets.stream().allMatch(Set::isValid);
+    }
 
     public void setSets(List<Set> sets) {
         this.sets = new ArrayList<>(sets);
