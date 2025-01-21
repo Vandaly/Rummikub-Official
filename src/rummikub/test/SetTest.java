@@ -3,40 +3,180 @@ package rummikub.test;
 import org.junit.jupiter.api.Test;
 import rummikub.game.model.*;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class SetTest {
-
     @Test
-    public void testValidRun() {
+    public void testLessThanThreeTiles(){
+        Set set1 = new Set(Arrays.asList(
+                new Tile(3,"RED"),
+                new Tile(3,"BLUE")
+        ));
+        assertFalse(set1.isValid());
+        Set set2 = new Set(Arrays.asList(
+                new Joker(),
+                new Joker()
+        ));
+        assertFalse(set2.isValid());
+    }
+    @Test
+    public void testValidRunWithoutJokers() {
         Set run = new Set(Arrays.asList(
             new Tile(3, "RED"),
             new Tile(4, "RED"),
             new Tile(5, "RED")
         ));
-        assertTrue("The set should be a valid run.",run.isValid());
+        assertTrue(run.isValid());
     }
-
     @Test
-    public void testValidGroup() {
+    public void testValidRunWithOneJoker() {
+        List<Tile> tiles = Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(4, "RED"),
+                new Tile(5, "RED")
+        );
+        for (int i = 0; i < tiles.size();i++){
+            List<Tile> tilesWithJoker = new ArrayList<>(tiles);
+            tilesWithJoker.add(i,new Joker());
+            Set set = new Set(tilesWithJoker);
+            assertTrue(set.isValid());
+        }
+    }
+    @Test
+    public void testValidRunWithTwoJokers() {
+        Set run1 = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Joker(),
+                new Joker()
+        ));
+        assertTrue(run1.isValid());
+        Set run2 = new Set(Arrays.asList(
+                new Joker(),
+                new Tile(3, "RED"),
+                new Joker()
+        ));
+        assertTrue(run2.isValid());
+        Set run3 = new Set(Arrays.asList(
+                new Joker(),
+                new Joker(),
+                new Tile(3, "RED")
+        ));
+        assertTrue(run3.isValid());
+    }
+    @Test
+    public void testValidRunMoreThanFourTiles() {
+        Set run = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(4, "RED"),
+                new Tile(5, "RED"),
+                new Joker(),
+                new Tile(7,"RED")
+        ));
+        assertTrue(run.isValid());
+    }
+    @Test
+    public void testInValidRunDifferentColorsWithoutJoker() {
+        Set run = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(4, "BLUE"),
+                new Tile(5, "RED")
+        ));
+        assertFalse(run.isValid());
+    }
+    @Test
+    public void testInValidRunDifferentColorsWithJoker() {
+        Set run = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Joker(),
+                new Tile(5, "BLUE")
+        ));
+        assertFalse(run.isValid());
+    }
+    @Test
+    public void testInValidRunLargeDifferenceWithoutJoker() {
+        Set run = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(6, "RED"),
+                new Tile(5, "RED")
+        ));
+        assertFalse(run.isValid());
+    }
+    @Test
+    public void testInValidRunLargeDifferenceWithJokers() {
+        Set run = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Joker(),
+                new Tile(7, "RED"),
+                new Joker()
+        ));
+        assertFalse(run.isValid());
+    }
+    @Test
+    public void testValidGroupWithNoJokers() {
         Set group = new Set(Arrays.asList(
             new Tile(3, "RED"),
             new Tile(3, "BLUE"),
             new Tile(3, "GREEN")
         ));
-        assertTrue("The set should be a valid group.",group.isValid());
+        assertTrue(group.isValid());
     }
-
     @Test
-    public void testInvalidSet() {
-        Set invalidSet = new Set(Arrays.asList(
-            new Tile(3, "RED"),
-            new Tile(4, "BLUE"),
-            new Tile(5, "GREEN")
+    public void testValidGroupWithJokers() {
+        Set group1 = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(3, "BLUE"),
+                new Tile(3, "GREEN"),
+                new Joker()
         ));
-        assertFalse(invalidSet.isValid(), "The set should not be valid.");
+        assertTrue(group1.isValid());
+        Set group2 = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(3, "BLUE"),
+                new Joker(),
+                new Joker()
+        ));
+        assertTrue(group2.isValid());
+        Set group3 = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Joker(),
+                new Tile(3, "BLUE")
+        ));
+        assertTrue(group3.isValid());
+    }
+    @Test
+    public void testInvalidGroupWithDuplicateColors() {
+        Set group = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(3, "RED"),
+                new Tile(3, "BLUE"),
+                new Tile(3,"YELLOW")
+        ));
+        assertFalse(group.isValid());
+    }
+    @Test
+    public void testInvalidGroupWithDuplicateColorsWithJoker() {
+        Set group = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(3, "RED"),
+                new Tile(3, "BLUE"),
+                new Joker()
+        ));
+        assertFalse(group.isValid());
+    }
+    @Test
+    public void testInvalidGroupMoreThanFourTiles() {
+        Set group = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(3, "BLACK"),
+                new Tile(3, "BLUE"),
+                new Tile(3,"YELLOW"),
+                new Joker()
+        ));
+        assertFalse(group.isValid());
     }
 }
