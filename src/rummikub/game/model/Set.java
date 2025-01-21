@@ -151,7 +151,7 @@ public class Set {
 
     public boolean canAddTile(Tile tile) {
         if (tiles.isEmpty()) {
-            return true; // Any tile can start a set.
+            return true;
         }
 
         if (isGroup(tiles)) {

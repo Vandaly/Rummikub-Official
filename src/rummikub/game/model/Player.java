@@ -60,6 +60,12 @@ public abstract class Player {
         }
     }
 
+    public void addTileToHand(Tile tile) {
+        if (tile != null) {
+            hand.addTile(tile);
+        }
+    }
+
     public void calculateScore(List<Player> players, Player winner, int jokerPenalty) {
         int totalScore = 0;
 
