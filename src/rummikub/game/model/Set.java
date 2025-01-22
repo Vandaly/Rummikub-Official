@@ -22,24 +22,19 @@ public class Set {
             System.out.println("Set is invalid: Less than 3 tiles.");
             return false;
         }
-
         boolean validRun = isRun(tiles);
         if (validRun) {
             System.out.println("Set is a valid run.");
             return true;
         }
-
         boolean validGroup = isGroup(tiles);
         if (validGroup) {
             System.out.println("Set is a valid group.");
             return true;
         }
-
         System.out.println("Set is invalid: Not a run or group.");
         return false;
     }
-
-
     public boolean isRun(List<Tile> tiles) {
         List<Tile> nonJokers = tiles.stream().filter(tile -> !(tile instanceof Joker)).toList();
         int jokerCount = (int) tiles.stream().filter(tile -> tile instanceof Joker).count();
@@ -57,8 +52,6 @@ public class Set {
         }
         return true;
     }
-
-
     public boolean isGroup(List<Tile> tiles) {
         if (tiles.size() > 4){
             System.out.println("Invalid group: A group cannot have more than 4 tiles");
