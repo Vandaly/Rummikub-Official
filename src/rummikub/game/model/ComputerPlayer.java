@@ -22,6 +22,9 @@ public class ComputerPlayer extends Player{
     }
 
     public void takeTurn(Board board, Deck deck, PlayerController playerController) {
+        System.out.println(this.getName() + "'s turn (Bot)");
+
+        // Try to play each tile
         for (Tile tile : this.getHand()) {
             if (playTile(tile, board)) {
                 System.out.println(this.getName() + " played tile: " + tile);
@@ -29,11 +32,13 @@ public class ComputerPlayer extends Player{
             }
         }
 
+        // Draw a tile if no move is possible
         if (shouldDraw(board)) {
             playerController.drawTile(this, deck);
-            System.out.println(this.getName() + " drew a tile");
+            System.out.println(this.getName() + " drew tile: ");
         }
     }
+
 
 
     public boolean shouldDraw(Board board){
