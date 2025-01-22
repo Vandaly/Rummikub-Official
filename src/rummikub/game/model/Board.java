@@ -37,13 +37,16 @@ public class Board {
         return sets.stream().allMatch(Set::isValid);
     }
 
-
+    public void addSets(List<Set> newSets){
+        for(Set set:newSets){
+            sets.add(set);
+        }
+    }
     public boolean addNewSet(List<Set> newSets, Player player) {
         if (!player.hasPlayedInitialMeld()){
             if (!isValidInitialMeld(newSets)){
                 return false;
             }
-            player.setPlayedInitialMeld(true);
         }
         for(Set set:newSets) {
             if (!set.isValid()) {
@@ -53,6 +56,30 @@ public class Board {
             sets.add(set);
         }
         return true;
+    }
+    public boolean mergeSets(int firstSetIndex,int secondSetIndex){
+        List<Tile> rightMergedTiles = new ArrayList<>(sets.get(firstSetIndex).getTiles());
+        rightMergedTiles.addAll(sets.get(secondSetIndex).getTiles());
+        Set rightMerge = new Set(rightMergedTiles);
+        if(rightMerge.isValid()){
+            sets.remove(secondSetIndex);
+            sets.remove(firstSetIndex);
+            sets.add(rightMerge);
+            return true;
+        }
+        List<Tile> leftMergedTiles = new ArrayList<>(sets.get(firstSetIndex).getTiles());
+        leftMergedTiles.addAll(0,sets.get(secondSetIndex).getTiles());
+        Set leftMerge = new Set(leftMergedTiles);
+        if(leftMerge.isValid()){
+            sets.remove(firstSetIndex);
+            sets.remove(secondSetIndex);
+            sets.add(leftMerge);
+            return true;
+        }
+        return false;
+    }
+    public void removeSet(Set set){
+        sets.remove(set);
     }
 
 
