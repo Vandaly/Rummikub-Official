@@ -84,6 +84,53 @@ public class Set {
         Set secondSet = new Set(secondPart);
         return List.of(firstSet,secondSet);
     }
+
+    public boolean canAddTile(Tile tile) {
+        if (tiles.isEmpty()) {
+            return true;
+        }
+
+        if (isGroup(tiles)) {
+            return canAddToGroup(tile);
+        } else if (isRun(tiles)) {
+            return canAddToRun(tile);
+        }
+
+        return false;
+    }
+
+    public void addTile(Tile tile) {
+        if (canAddTile(tile)) {
+            tiles.add(tile);
+
+            tiles.sort(Comparator.comparingInt(Tile::getNumber));
+        } else {
+            throw new IllegalArgumentException("Tile cannot be added to this set.");
+        }
+    }
+
+    private boolean canAddToGroup(Tile tile) {
+        if (tiles.stream().anyMatch(t -> t.getColor().equals(tile.getColor()))) {
+            return false;
+        }
+        return tile.getNumber() == tiles.get(0).getNumber();
+    }
+
+    /**
+     * Checks if the tile can be added to a run.
+     */
+    private boolean canAddToRun(Tile tile) {
+        String color = tiles.get(0).getColor();
+        if (!tile.getColor().equals(color)) {
+            return false;
+        }
+
+        int min = tiles.get(0).getNumber();
+        int max = tiles.get(tiles.size() - 1).getNumber();
+
+        return tile.getNumber() == min - 1 || tile.getNumber() == max + 1;
+    }
+
     @Override
     public String toString() {
         return "Set: " + tiles.toString();

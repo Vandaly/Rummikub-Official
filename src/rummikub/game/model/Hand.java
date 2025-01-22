@@ -3,7 +3,7 @@ package rummikub.game.model;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class Hand {
+public class Hand implements Iterable<Tile>{
     private List<Tile> tiles;
 
 
@@ -78,6 +78,11 @@ public class Hand {
 
     public boolean containsAll(List<Tile> tilesToCheck) {
         return tiles.containsAll(tilesToCheck);
+    }
+
+    @Override
+    public Iterator<Tile> iterator() {
+        return tiles.iterator();
     }
 
 }
