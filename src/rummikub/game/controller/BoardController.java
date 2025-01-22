@@ -190,7 +190,24 @@ public class BoardController {
 
         return new Set(tempSet).isValid();
     }
-
+    public boolean splitUpdate(Set set,Tile tile){
+        List<Set> setsSplit = set.splitSet(tile);
+        if(setsSplit.size() == 1){
+            return false;
+        }
+        board.removeSet(set);
+        board.addSets(setsSplit);
+//        displayBoard();
+        return true;
+    }
+    public boolean mergeSets(int firstSetIndex,int secondSetIndex){
+        if(!board.mergeSets(firstSetIndex,secondSetIndex)){
+            System.out.println("Could not merge sets: Invalid combination");
+            return false;
+        }
+//        displayBoard();
+        return true;
+    }
 
     public boolean validateBoard(Board board) {
         return board.isValid();
