@@ -1,5 +1,7 @@
 package rummikub.game.model;
 
+import rummikub.game.controller.PlayerController;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,11 +10,10 @@ public class ComputerPlayer extends Player{
         super(name);
     }
 
-    @Override
     public boolean playTile(Tile tile, Board board) {
-        for (Set groupOrRun : board.getSets()) {
-            if (groupOrRun.canAddTile(tile)) {
-                groupOrRun.addTile(tile);
+        for (Set set : board.getSets()) {
+            if (set.canAddTile(tile)) {
+                set.addTile(tile);
                 return true;
             }
         }
@@ -20,25 +21,27 @@ public class ComputerPlayer extends Player{
         return false;
     }
 
-    public Set analyzeBoard(Board board){
+    public void takeTurn(Board board, Deck deck, PlayerController playerController) {
+        for (Tile tile : this.getHand()) {
+            if (playTile(tile, board)) {
+                System.out.println(this.getName() + " played tile: " + tile);
+                return;
+            }
+        }
+
+        if (shouldDraw(board)) {
+            playerController.drawTile(this, deck);
+            System.out.println(this.getName() + " drew a tile");
+        }
+    }
+
+
+    public boolean shouldDraw(Board board){
         List<Set> sets = board.getSets();
         Hand hand = this.getHand();
 
         for (Tile tile : hand) {
             for (Set set : sets) {
-                if (set.canAddTile(tile)) {
-                    return set;
-                }
-            }
-        }
-
-        return new Set(new ArrayList<>());
-    }
-
-    public boolean shouldDraw(Board board){
-        Hand hand = this.getHand();
-        for (Tile tile : hand) {
-            for (Set set : board.getSets()) {
                 if (set.canAddTile(tile)) {
                     return false;
                 }
@@ -48,25 +51,15 @@ public class ComputerPlayer extends Player{
         return true;
     }
 
-//    public void takeTurn(Board board) {
-//        Hand hand = this.getHand();
-//        boolean playedTile = false;
-//
-//        for (Tile tile : hand) {
-//            if (playTile(tile, board)) {
-//                playedTile = true;
-//                break;
-//            }
-//        }
-//
-//        if (!playedTile && shouldDraw(board)) {
-//            this.addTileToHand(drawTile();
-//        }
-//    }
 
     @Override
     public boolean isComputerPlayer() {
         return true;
+    }
+
+    @Override
+    public boolean playSet(Set set, Board board) {
+        return false;
     }
 
 
