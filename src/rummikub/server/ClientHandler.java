@@ -4,7 +4,7 @@ import java.io.*;
 import java.net.Socket;
 import java.util.List;
 
-import static java.nio.file.Files.move;
+
 
 public class ClientHandler implements Runnable, ServerProtocol {
     private final Socket socket;
@@ -19,9 +19,17 @@ public class ClientHandler implements Runnable, ServerProtocol {
         try {
             in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             out = new PrintWriter(socket.getOutputStream(), true);
-            clientName = in.readLine();
-            System.out.println(clientName + " joined the server.");
-            server.broadcast(clientName + " joined the server.");
+
+            String helloMessage = in.readLine();
+            if (helloMessage.startsWith("HELLO~")) {
+                String[] parts = helloMessage.split("~");
+                clientName = parts[1];
+                System.out.println(clientName + " joined the server.");
+                server.broadcast(clientName + " joined the server.");
+            } else {
+                System.out.println("Invalid HELLO message.");
+                disconnect();
+            }
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -41,6 +49,7 @@ public class ClientHandler implements Runnable, ServerProtocol {
             disconnect();
         }
     }
+
 
     public void sendMessage(String message) {
         out.println(message);
@@ -105,29 +114,28 @@ public class ClientHandler implements Runnable, ServerProtocol {
     @Override
     public void disconnected(String playerName) {
         server.broadcast("DISCONNECTED~" + playerName);
-        System.out.println("Notified all clients that " + playerName + " has disconnected.");
+        out.println("Notified all clients that " + playerName + " has disconnected.");
     }
 
 
     public void disconnect() {
         try {
-            System.out.println(clientName + " disconnected.");
+            out.println(clientName + " disconnected.");
             server.broadcast(clientName + " has left the server.");
             server.removeClient(this);
             if (socket != null && !socket.isClosed()) {
                 socket.close();
             }
         } catch (IOException e) {
-            System.out.println("Error disconnecting client " + clientName + ": " + e.getMessage());
+            out.println("Error disconnecting client " + clientName + ": " + e.getMessage());
         }
     }
 
 
     @Override
     public void chat(String sender, String message) {
-        String chatMessage = "CHAT~" + sender + "~" + message;
-        server.broadcast(chatMessage);
-        System.out.println(sender + " says: " + message);
+        String broadcastMessage = "CHAT~" + sender + "~" + message;
+        server.broadcast(broadcastMessage);
     }
 
     @Override
@@ -147,38 +155,18 @@ public class ClientHandler implements Runnable, ServerProtocol {
 
     private void processCommand(String message) {
         String[] parts = message.split("~");
-        if (parts.length == 0) {
-            sendError(400, "Malformed command");
-            return;
-        }
+        String command = parts[0].toUpperCase();
 
-        String commandName = parts[0];
-        String[] parameters = parts.length > 1 ? parts[1].split(";") : new String[0];
-
-        switch (commandName.toUpperCase()) {
-            case "HELLO":
-                if (parameters.length < 2) {
-                    sendError(400, "Missing parameters for HELLO command");
+        switch (command) {
+            case "CHAT":
+                if (parts.length >= 3) {
+                    String sender = parts[1];
+                    String chatMessage = parts[2];
+                    chat(sender, chatMessage);
                 } else {
-                    hello(parameters[0], parameters[1]);
+                    sendError(400, "Invalid CHAT format");
                 }
                 break;
-
-            case "MOVE":
-                break;
-
-            case "REQUESTBOARD":
-
-                break;
-            case "READY":
-                break;
-
-            case "DISCONECT":
-                disconnect();
-                break;
-
-            default:
-                sendError(400, "Unknown command: " + commandName);
         }
     }
 
