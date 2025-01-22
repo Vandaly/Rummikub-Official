@@ -38,15 +38,20 @@ public class Board {
     }
 
 
-    public boolean addNewSet(List<Tile> tiles) {
-        Set newSet = new Set(tiles);
-
-        if (!newSet.isValid()) {
-            System.out.println("Invalid set: " + tiles);
-            return false;
+    public boolean addNewSet(List<Set> newSets, Player player) {
+        if (!player.hasPlayedInitialMeld()){
+            if (!isValidInitialMeld(newSets)){
+                return false;
+            }
+            player.setPlayedInitialMeld(true);
         }
-
-        sets.add(newSet);
+        for(Set set:newSets) {
+            if (!set.isValid()) {
+                System.out.println("Invalid set: " + set.getTiles());
+                return false;
+            }
+            sets.add(set);
+        }
         return true;
     }
 
