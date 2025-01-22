@@ -71,7 +71,19 @@ public class Set {
         }
         return true;
     }
-
+    public List<Set> splitSet(Tile tile){
+        List<Tile> originalTiles = this.getTiles();
+        int splitIndex = originalTiles.indexOf(tile);
+        if(splitIndex == -1){
+            System.out.println("Tile "+tile+" not found in the set");
+            return List.of(this);
+        }
+        List<Tile> firstPart = originalTiles.subList(0,splitIndex);
+        List<Tile> secondPart = originalTiles.subList(splitIndex,originalTiles.size());
+        Set firstSet = new Set(firstPart);
+        Set secondSet = new Set(secondPart);
+        return List.of(firstSet,secondSet);
+    }
     @Override
     public String toString() {
         return "Set: " + tiles.toString();
