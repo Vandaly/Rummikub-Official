@@ -83,7 +83,7 @@ public abstract class Player {
         return hand.isEmpty();
     }
 
-    public abstract boolean playTile(Tile tile, Board board);
+    public abstract boolean playSet(Set set, Board board);
 
     /**
      * Replaces a Joker on the board with a tile from the player's rack.

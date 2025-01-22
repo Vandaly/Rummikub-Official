@@ -32,30 +32,32 @@ public class BoardController {
         System.out.println("===================================");
     }
 
-    public void assignJokerPlaceholders(List<Tile> tiles) {
-        boolean isSameColor = isSetSameColor(tiles);
+    public void assignJokerPlaceholders(List<Set> sets) {
+        for (Set set:sets) {
+            List<Tile> tiles = set.getTiles();
+            boolean isSameColor = isSetSameColor(tiles);
+            for (Tile tile : tiles) {
+                if (tile instanceof Joker) {
+                    Joker joker = (Joker) tile;
 
-        for (Tile tile : tiles) {
-            if (tile instanceof Joker) {
-                Joker joker = (Joker) tile;
-
-                if (isSameColor) {
-                    Tile placeholder = determineSinglePlaceholder(tiles);
-                    if (placeholder != null) {
-                        joker.setPlaceHolders(Collections.singletonList(placeholder));
-                        System.out.println("Assigned single placeholder to Joker: " + placeholder);
+                    if (isSameColor) {
+                        Tile placeholder = determineSinglePlaceholder(tiles);
+                        if (placeholder != null) {
+                            joker.setPlaceHolders(Collections.singletonList(placeholder));
+                            System.out.println("Assigned single placeholder to Joker: " + placeholder);
+                        } else {
+                            System.out.println("No valid placeholder found for Joker.");
+                            joker.setPlaceHolders(Collections.emptyList()); // Clear placeholder if invalid
+                        }
                     } else {
-                        System.out.println("No valid placeholder found for Joker.");
-                        joker.setPlaceHolders(Collections.emptyList()); // Clear placeholder if invalid
-                    }
-                } else {
-                    List<Tile> placeholders = determineGroupPlaceholders(tiles);
-                    if (!placeholders.isEmpty()) {
-                        joker.setPlaceHolders(placeholders);
-                        System.out.println("Assigned multiple placeholders to Joker: " + placeholders);
-                    } else {
-                        System.out.println("No valid placeholders found for group Joker.");
-                        joker.setPlaceHolders(Collections.emptyList());
+                        List<Tile> placeholders = determineGroupPlaceholders(tiles);
+                        if (!placeholders.isEmpty()) {
+                            joker.setPlaceHolders(placeholders);
+                            System.out.println("Assigned multiple placeholders to Joker: " + placeholders);
+                        } else {
+                            System.out.println("No valid placeholders found for group Joker.");
+                            joker.setPlaceHolders(Collections.emptyList());
+                        }
                     }
                 }
             }

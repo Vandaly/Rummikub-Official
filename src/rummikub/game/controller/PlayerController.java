@@ -12,25 +12,20 @@ public class PlayerController {
 
     public PlayerController() {
     }
-    public void removeTilesFromHand(Player player, List<Tile> tilesToRemove) {
+    public boolean removeTilesFromHand(Player player, List<Tile> tilesToRemove) {
         List<Tile> updatedHand = new ArrayList<>(player.getHand().getTiles());
         for (Tile tile : tilesToRemove) {
-            boolean removed = updatedHand.removeIf(handTile ->
-                    (handTile instanceof Joker && tile instanceof Joker) ||
-                            (!(handTile instanceof Joker) && !(tile instanceof Joker) &&
-                                    handTile.getNumber() == tile.getNumber() &&
-                                    handTile.getColor().equals(tile.getColor()))
-            );
-
-            if (!removed) {
+            if(!updatedHand.remove(tile)){
                 System.out.println("Failed to remove tile: " + tile);
-            } else {
-                System.out.println("Successfully removed tile: " + tile);
+                return false;
             }
+            System.out.println("Successfully removed tile: " + tile);
         }
         player.getHand().setTiles(updatedHand);
         System.out.println("Updated hand: " + player.getHand().getTiles());
+        return true;
     }
+
 
     public void drawTile(Player player, Deck deck) {
         Tile drawnTile = deck.drawTile();

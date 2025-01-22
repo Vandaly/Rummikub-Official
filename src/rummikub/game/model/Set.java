@@ -22,110 +22,46 @@ public class Set {
             System.out.println("Set is invalid: Less than 3 tiles.");
             return false;
         }
-
         boolean validRun = isRun(tiles);
         if (validRun) {
             System.out.println("Set is a valid run.");
             return true;
         }
-
         boolean validGroup = isGroup(tiles);
         if (validGroup) {
             System.out.println("Set is a valid group.");
             return true;
         }
-
         System.out.println("Set is invalid: Not a run or group.");
         return false;
     }
-
-
     public boolean isRun(List<Tile> tiles) {
-        if (tiles.size() < 3) {
-            System.out.println("Invalid run: Less than 3 tiles.");
-            return false;
-        }
-
-        List<Tile> nonJokers = new ArrayList<>();
-        int jokerCount = 0;
-
-        for (Tile tile : tiles) {
-            if (tile instanceof Joker) {
-                jokerCount++;
-            } else {
-                nonJokers.add(tile);
-            }
-        }
-
-        if (jokerCount > 1) {
-            System.out.println("Invalid run: More than one Joker.");
-            return false;
-        }
-
-        if (nonJokers.isEmpty()) {
-            System.out.println("Invalid run: All tiles are Jokers.");
-            return false;
-        }
-
-        String color = nonJokers.get(0).getColor();
-        if (nonJokers.stream().anyMatch(tile -> !tile.getColor().equals(color))) {
+        List<Tile> nonJokers = tiles.stream().filter(tile -> !(tile instanceof Joker)).toList();
+        int jokerCount = (int) tiles.stream().filter(tile -> tile instanceof Joker).count();
+        if (nonJokers.stream().anyMatch(tile -> !tile.getColor().equals(nonJokers.get(0).getColor()))) {
             System.out.println("Invalid run: Mixed colors.");
             return false;
         }
-
-        nonJokers.sort(Comparator.comparingInt(Tile::getNumber));
-
-        int requiredJokers = 0;
         for (int i = 0; i < nonJokers.size() - 1; i++) {
-            int currentNumber = nonJokers.get(i).getNumber();
-            int nextNumber = nonJokers.get(i + 1).getNumber();
-            int gap = nextNumber - currentNumber - 1;
-
-            if (gap > 0) {
-                requiredJokers += gap;
+            int diff = nonJokers.get(i + 1).getNumber() - nonJokers.get(i).getNumber() - 1;
+            if (diff > jokerCount) {
+                System.out.println("Invalid run: not a sequence of numbers");
+                return false;
             }
+            jokerCount -= diff;
         }
-
-        System.out.println("Non-Jokers: " + nonJokers);
-        System.out.println("Required Jokers: " + requiredJokers + ", Available Jokers: " + jokerCount);
-
-        return requiredJokers <= jokerCount;
+        return true;
     }
-
-
     public boolean isGroup(List<Tile> tiles) {
-        if (tiles.size() < 3) {
-            System.out.println("Invalid group: Less than 3 tiles.");
+        if (tiles.size() > 4){
+            System.out.println("Invalid group: A group cannot have more than 4 tiles");
             return false;
         }
-
-        List<Tile> nonJokers = new ArrayList<>();
-        int jokerCount = 0;
-
-        for (Tile tile : tiles) {
-            if (tile instanceof Joker) {
-                jokerCount++;
-            } else {
-                nonJokers.add(tile);
-            }
-        }
-
-        if (jokerCount > 1) {
-            System.out.println("Invalid group: More than one Joker.");
-            return false;
-        }
-
-        if (nonJokers.isEmpty()) {
-            System.out.println("Invalid group: All tiles are Jokers.");
-            return false;
-        }
-
-        int number = nonJokers.get(0).getNumber();
-        if (nonJokers.stream().anyMatch(tile -> tile.getNumber() != number)) {
+        List<Tile> nonJokers = tiles.stream().filter(tile -> !(tile instanceof Joker)).toList();
+        if(nonJokers.stream().anyMatch(tile -> tile.getNumber() != nonJokers.get(0).getNumber())){
             System.out.println("Invalid group: Numbers do not match.");
             return false;
         }
-
         java.util.Set<String> colors = new java.util.HashSet<>();
         for (Tile tile : nonJokers) {
             if (!colors.add(tile.getColor())) {
@@ -133,20 +69,7 @@ public class Set {
                 return false;
             }
         }
-
-        if (jokerCount == 0) {
-            System.out.println("Valid group with no Jokers.");
-            return true;
-        }
-
-        int uniqueColors = colors.size();
-        if (uniqueColors + jokerCount <= 4) {
-            System.out.println("Valid group with Joker completing the missing colors.");
-            return true;
-        }
-
-        System.out.println("Invalid group: Jokers cannot complete the missing colors.");
-        return false;
+        return true;
     }
 
     @Override

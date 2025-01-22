@@ -9,7 +9,7 @@ public class ComputerPlayer extends Player{
     }
 
     @Override
-    public boolean playTile(Tile tile, Board board) {
+    public boolean playSet(Set set, Board board) {
         return false;
     }
 
