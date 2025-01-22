@@ -3,6 +3,7 @@ package rummikub.game.view;
 import rummikub.game.controller.GameManager;
 import rummikub.game.model.Game;
 import rummikub.game.model.Player;
+import rummikub.game.model.Set;
 import rummikub.game.model.Tile;
 
 import java.util.List;
@@ -13,14 +14,14 @@ public class TUI {
         List<Player> players = List.of(
                 new Player("Alice") {
                     @Override
-                    public boolean playTile(Tile tile, rummikub.game.model.Board board) {
-                        return board.addNewSet(List.of(tile));
+                    public boolean playSet(Set set, rummikub.game.model.Board board) {
+                        return board.addNewSet(List.of(set),this);
                     }
                 },
                 new Player("Bob") {
                     @Override
-                    public boolean playTile(Tile tile, rummikub.game.model.Board board) {
-                        return board.addNewSet(List.of(tile));
+                    public boolean playSet(Set set, rummikub.game.model.Board board) {
+                        return board.addNewSet(List.of(set),this);
                     }
                 }
         );
@@ -40,7 +41,6 @@ public class TUI {
         }
 
         game.endGame();
-
 
     }
 }

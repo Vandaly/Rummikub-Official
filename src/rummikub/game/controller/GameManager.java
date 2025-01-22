@@ -5,7 +5,8 @@ import rummikub.game.model.Set;
 
 import java.util.*;
 
-public class GameManager {
+
+public class GameManager{
     private Board board;
     private Deck deck;
     private List<Player> players;
@@ -46,22 +47,22 @@ public class GameManager {
         long turnStartTime = System.currentTimeMillis();
 
         while ((System.currentTimeMillis() - turnStartTime) < TURN_TIME_LIMIT * 1000) {
-            System.out.println("Enter your action (e.g., 'on set 1 add BLUE 5', 'place set RED 1, RED 2, RED 3', or 'end turn'): ");
+            System.out.println("Enter your action (e.g., 'on set 1 add BLUE 5', 'place RED 1,RED 2,RED 3|BLUE 2,RED 2,YELLOW 2...', or 'end turn'): ");
             String input = scanner.nextLine();
 
             if (input.equalsIgnoreCase("end turn")) {
                 break;
-            } else if (input.startsWith("on set")) {
-                hasPlacedTile = handleAddToSet(input, currentPlayer);
-            } else if (input.startsWith("place set")) {
-                List<Tile> tilesToPlace = parseTiles(input.replace("place set", "").trim());
-                if (!tilesToPlace.isEmpty() && currentPlayer.getHand().containsAll(tilesToPlace)) {
-                    boardController.assignJokerPlaceholders(tilesToPlace);
-
-                    if (board.addNewSet(tilesToPlace)) {
-                        playerController.removeTilesFromHand(currentPlayer, tilesToPlace);
-                        System.out.println("Set placed successfully: " + tilesToPlace);
+//            } else if (input.startsWith("on set")) {
+//                hasPlacedTile = handleAddToSet(input, currentPlayer);
+            } else if (input.startsWith("place")) {
+                List<Set> setsToPlace = parseTiles(input.replace("place", "").trim());
+                List<Tile> tilesToPlace = setsToPlace.stream().flatMap(set -> set.getTiles().stream()).toList();
+                if (!setsToPlace.isEmpty() && currentPlayer.getHand().containsAll(tilesToPlace)) {
+                    boardController.assignJokerPlaceholders(setsToPlace);
+                    if (playerController.removeTilesFromHand(currentPlayer, tilesToPlace) && board.addNewSet(setsToPlace,currentPlayer)) {
+                        System.out.println("Set placed successfully: " + setsToPlace);
                         hasPlacedTile = true;
+                        break;
                     } else {
                         System.out.println("Invalid set! Could not place on the board.");
                     }
@@ -76,60 +77,63 @@ public class GameManager {
         if (!hasPlacedTile) {
             playerController.drawTile(currentPlayer, deck);
         }
-
         if (!boardController.validateBoard(board)) {
             boardController.revertState(board, originalBoardState);
+            currentPlayer.getHand().setTiles(originalHand);
         }
-
         moveToNextPlayer();
     }
-
-    private boolean handleAddToSet(String input, Player currentPlayer) {
-        try {
-            String[] parts = input.split(" ", 5);
-            int setIndex = Integer.parseInt(parts[2]) - 1;
-            Tile tileToAdd = parseTiles(parts[4]).get(0);
-
-            if (boardController.addTileToSet(board, setIndex, tileToAdd)) {
-                playerController.removeTilesFromHand(currentPlayer, List.of(tileToAdd));
-                System.out.println("Tile " + tileToAdd + " successfully added to set " + (setIndex + 1));
-                return true;
-            } else {
-                System.out.println("Invalid addition. Tile " + tileToAdd + " cannot be added to set " + (setIndex + 1));
-                return false;
-            }
-        } catch (Exception e) {
-            System.out.println("Error processing command: " + e.getMessage());
-            return false;
-        }
-    }
+//    private boolean handleAddToSet(String input, Player currentPlayer) {
+//        try {
+//            String[] parts = input.split(" ", 5);
+//            int setIndex = Integer.parseInt(parts[2]) - 1;
+//            Tile tileToAdd = parseTiles(parts[4]).get(0);
+//
+//            if (boardController.addTileToSet(board, setIndex, tileToAdd)) {
+//                playerController.removeTilesFromHand(currentPlayer, List.of(tileToAdd));
+//                System.out.println("Tile " + tileToAdd + " successfully added to set " + (setIndex + 1));
+//                return true;
+//            } else {
+//                System.out.println("Invalid addition. Tile " + tileToAdd + " cannot be added to set " + (setIndex + 1));
+//                return false;
+//            }
+//        } catch (Exception e) {
+//            System.out.println("Error processing command: " + e.getMessage());
+//            return false;
+//        }
+//    }
 
 
     private void moveToNextPlayer() {
         currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
     }
 
-    private List<Tile> parseTiles(String input) {
-        List<Tile> tiles = new ArrayList<>();
+    private List<Set> parseTiles(String input) {
+        List<Set> sets = new ArrayList<>();
         if (input == null || input.isBlank()) {
-            return tiles;
+            return sets;
         }
+        List<String> stringSets = Arrays.stream(input.split("\\|")).toList();
         try {
-            String[] tileDescriptions = input.split(", ");
-            for (String desc : tileDescriptions) {
-                String[] parts = desc.split(" ");
-                String color = parts[0];
-                if (color.equalsIgnoreCase("JOKER")) {
-                    tiles.add(new Joker());
-                } else {
-                    int number = Integer.parseInt(parts[1]);
-                    tiles.add(new Tile(number, color));
+            for(String stringSet:stringSets) {
+                List<Tile> set = new ArrayList<>();
+                String[] tileDescriptions = stringSet.trim().split(",");
+                for (String desc : tileDescriptions) {
+                    String[] parts = desc.split(" ");
+                    String color = parts[0];
+                    if (color.equalsIgnoreCase("JOKER")) {
+                        set.add(new Joker());
+                    } else {
+                        int number = Integer.parseInt(parts[1]);
+                        set.add(new Tile(number, color));
+                    }
                 }
+                sets.add(new Set(set));
             }
         } catch (Exception e) {
             System.out.println("Error parsing tiles: " + e.getMessage());
         }
-        return tiles;
+        return sets;
     }
 
 
