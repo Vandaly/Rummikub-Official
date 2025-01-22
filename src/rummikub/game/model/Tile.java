@@ -65,6 +65,7 @@ public class Tile {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
         Tile tile = (Tile) obj;
+        if(this instanceof Joker && tile instanceof Joker) return true;
         return number == tile.number && Objects.equals(color, tile.color);
     }
 
