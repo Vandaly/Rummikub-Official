@@ -35,22 +35,40 @@ public class SetTest {
     }
     @Test
     public void testValidRunWithOneJoker() {
-        List<Tile> tiles = Arrays.asList(
+        Set run1 = new Set(Arrays.asList(
+                new Joker(),
                 new Tile(3, "RED"),
                 new Tile(4, "RED"),
                 new Tile(5, "RED")
-        );
-        for (int i = 0; i < tiles.size();i++){
-            List<Tile> tilesWithJoker = new ArrayList<>(tiles);
-            tilesWithJoker.add(i,new Joker());
-            Set set = new Set(tilesWithJoker);
-            assertTrue(set.isValid());
-        }
+        ));
+        assertTrue(run1.isValid());
+        Set run2 = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Joker(),
+                new Tile(5, "RED"),
+                new Tile(6, "RED")
+        ));
+        assertTrue(run2.isValid());
+        Set run3 = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(4, "RED"),
+                new Joker(),
+                new Tile(6, "RED")
+        ));
+        assertTrue(run3.isValid());
+        Set run4 = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(4, "RED"),
+                new Tile(5, "RED"),
+                new Joker()
+        ));
+        assertTrue(run4.isValid());
     }
     @Test
     public void testValidRunWithTwoJokers() {
         Set run1 = new Set(Arrays.asList(
                 new Tile(3, "RED"),
+                new Tile(4,"RED"),
                 new Joker(),
                 new Joker()
         ));
@@ -58,15 +76,24 @@ public class SetTest {
         Set run2 = new Set(Arrays.asList(
                 new Joker(),
                 new Tile(3, "RED"),
+                new Tile(4,"RED"),
                 new Joker()
         ));
         assertTrue(run2.isValid());
         Set run3 = new Set(Arrays.asList(
                 new Joker(),
                 new Joker(),
-                new Tile(3, "RED")
+                new Tile(3, "RED"),
+                new Tile(4,"RED")
         ));
         assertTrue(run3.isValid());
+        Set run4 = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Joker(),
+                new Joker(),
+                new Tile(6,"RED")
+        ));
+        assertTrue(run4.isValid());
     }
     @Test
     public void testValidRunMoreThanFourTiles() {
@@ -179,4 +206,48 @@ public class SetTest {
         ));
         assertFalse(group.isValid());
     }
+    @Test
+    public void testInvalidRunMultipleRun() {
+        Set group = new Set(Arrays.asList(
+                new Tile(1, "RED"),
+                new Tile(2, "RED"),
+                new Tile(3, "RED"),
+                new Tile(4,"RED"),
+                new Joker(),
+                new Joker(),
+                new Tile(7, "RED"),
+                new Tile(8, "RED"),
+                new Tile(9, "RED"),
+                new Tile(10,"RED"),
+                new Tile(8, "RED"),
+                new Tile(9, "RED"),
+                new Tile(10,"RED")
+        ));
+        assertFalse(group.isValid());
+    }
+    @Test
+    public void testValidGroupTwoJokers() {
+        Set group1 = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Joker(),
+                new Joker(),
+                new Tile(3,"BLACK")
+        ));
+        assertTrue(group1.isValid());
+        Set group2 = new Set(Arrays.asList(
+                new Joker(),
+                new Joker(),
+                new Tile(3, "RED"),
+                new Tile(3,"BLACK")
+        ));
+        assertTrue(group2.isValid());
+        Set group3 = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(3,"BLACK"),
+                new Joker(),
+                new Joker()
+        ));
+        assertTrue(group3.isValid());
+    }
+
 }
