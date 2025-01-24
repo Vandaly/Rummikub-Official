@@ -46,6 +46,10 @@ public class GameManager{
         Scanner scanner = new Scanner(System.in);
 //        long turnStartTime = System.currentTimeMillis();
         boolean endTurn = false;
+        int setIndex = 0;
+        int setIndexOne = 0;
+        int setIndexTwo = 0;
+        Tile tileToSplitOn = null;
 //        (System.currentTimeMillis() - turnStartTime) < TURN_TIME_LIMIT * 1000
         if (currentPlayer instanceof ComputerPlayer) {
             System.out.println(currentPlayer.getName() + " hand: " + currentPlayer.getHand().getTiles());
@@ -57,59 +61,70 @@ public class GameManager{
                 System.out.println(currentPlayer.getName() + " hand: " + currentPlayer.getHand().getTiles());
                 String input = scanner.nextLine();
 
-                if (input.equalsIgnoreCase("end turn")) {
-                    endTurn = true;
-                    playerController.drawTile(currentPlayer, deck);
-                } else if (input.startsWith("on set")) {
-                    if (!currentPlayer.hasPlayedInitialMeld()) {
-                        System.out.println("Cannot manipulate board in initial meld");
-                        continue;
-                    }
-                    hasPlacedTile = handleAddToSet(input, currentPlayer);
-                } else if (input.startsWith("place")) {
-                    List<Set> setsToPlace = parseTiles(input.replace("place", "").trim());
-                    List<Tile> tilesToPlace = setsToPlace.stream().flatMap(set -> set.getTiles().stream()).toList();
-                    if (!setsToPlace.isEmpty() && currentPlayer.getHand().containsAll(tilesToPlace)) {
-                        if (playerController.removeTilesFromHand(currentPlayer, tilesToPlace)) {
-                            boardController.assignJokerPlaceholders(setsToPlace);
-                            if (board.addNewSet(setsToPlace, currentPlayer)) {
-                                System.out.println("Set placed successfully: " + setsToPlace);
-                                if (!currentPlayer.hasPlayedInitialMeld()) {
-                                    currentPlayer.setPlayedInitialMeld(true);
-                                    break;
-                                }
+            if (input.equalsIgnoreCase("end turn")) {
+                endTurn = true;
+                playerController.drawTile(currentPlayer,deck);
+            } else if (input.startsWith("on set")) {
+                if(!currentPlayer.hasPlayedInitialMeld()){
+                    System.out.println("Cannot manipulate board in initial meld");
+                    continue;
+                }
+                handleAddToSet(input, currentPlayer);
+            } else if (input.startsWith("place")) {
+                List<Set> setsToPlace = parseTiles(input.replace("place", "").trim());
+                List<Tile> tilesToPlace = setsToPlace.stream().flatMap(set -> set.getTiles().stream()).toList();
+                if (!setsToPlace.isEmpty() && currentPlayer.getHand().containsAll(tilesToPlace)) {
+                    if (playerController.removeTilesFromHand(currentPlayer, tilesToPlace)) {
+//                        boardController.assignJokerPlaceholders(setsToPlace);
+                        if(board.addNewSet(setsToPlace,currentPlayer)) {
+                            System.out.println("Set placed successfully: " + setsToPlace);
+                            if(!currentPlayer.hasPlayedInitialMeld()){
+                                currentPlayer.setPlayedInitialMeld(true);
+                                break;
                             }
-                            hasPlacedTile = true;
+                        } else {
+                            currentPlayer.getHand().setTiles(originalHand);
+                        }
+                        hasPlacedTile = true;
 
 //                        boardController.displayBoard();
 //                        break;
-                        } else {
-                            System.out.println("Invalid set! Could not place on the board.");
-                        }
                     } else {
-                        System.out.println("You do not have all the tiles you are trying to place in your hand!");
+                        System.out.println("Invalid set! Could not place on the board.");
                     }
-                } else if (input.startsWith("split")) {
-                    if (!currentPlayer.hasPlayedInitialMeld()) {
-                        System.out.println("Cannot manipulate board in initial meld");
-                        continue;
-                    }
-                    String[] parts = input.split(" ", 5);
-                    int setIndex = Integer.parseInt(parts[2]) - 1;
-                    Tile tileToSplitOn = parseTiles(parts[4]).get(0).getTiles().get(0);
-                    boardController.splitUpdate(board.getSets().get(setIndex), tileToSplitOn);
-                } else if (input.startsWith("merge")) {
-                    if (!currentPlayer.hasPlayedInitialMeld()) {
-                        System.out.println("Cannot manipulate board in initial meld");
-                        continue;
-                    }
-                    String[] parts = input.split(" ", 6);
-                    int setIndexOne = Integer.parseInt(parts[2]) - 1;
-                    int setIndexTwo = Integer.parseInt(parts[5]) - 1;
-                    boardController.mergeSets(setIndexOne, setIndexTwo);
                 } else {
-                    System.out.println("Unknown command. Try again.");
+                    System.out.println("You do not have all the tiles you are trying to place in your hand!");
                 }
+            } else if(input.startsWith("split")){
+                if(!currentPlayer.hasPlayedInitialMeld()){
+                    System.out.println("Cannot manipulate board in initial meld");
+                    continue;
+                }
+                try {
+                    String[] parts = input.split(" ", 5);
+                    setIndex = Integer.parseInt(parts[2]) - 1;
+                    tileToSplitOn = parseTiles(parts[4]).get(0).getTiles().get(0);
+                }catch (Exception e){
+                    System.out.println("Error processing command: " + e.getMessage());
+                    continue;
+                }
+                boardController.splitUpdate(board.getSets().get(setIndex), tileToSplitOn);
+            } else if(input.startsWith("merge")){
+                if(!currentPlayer.hasPlayedInitialMeld()){
+                    System.out.println("Cannot manipulate board in initial meld");
+                    continue;
+                }
+                try {
+                    String[] parts = input.split(" ", 6);
+                    setIndexOne = Integer.parseInt(parts[2]) - 1;
+                    setIndexTwo = Integer.parseInt(parts[5]) - 1;
+                }catch (Exception e){
+                    System.out.println("Error processing command: " + e.getMessage());
+                    continue;
+                }
+                boardController.mergeSets(setIndexOne, setIndexTwo);
+            }else {
+                System.out.println("Unknown command. Try again.");
             }
         }
 

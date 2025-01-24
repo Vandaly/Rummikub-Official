@@ -1,6 +1,7 @@
 package rummikub.game.model;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -17,6 +18,7 @@ public class Board {
     }
     public boolean isValidInitialMeld(List<Set> sets){
         int sum = 0;
+        boolean validMelds = sets.stream().allMatch(Set::isValid);
         for(Set set:sets){
             for(Tile tile:set.getTiles()) {
                 sum += !(tile instanceof Joker) ? tile.getNumber() : ((Joker) tile).getPlaceHolders().get(0).getNumber();
@@ -26,7 +28,7 @@ public class Board {
             System.out.println("Invalid set: Initial meld needs to have a total of 30");
             return false;
         }
-        return sets.stream().allMatch(Set::isValid);
+        return validMelds;
     }
 
     public void setSets(List<Set> sets) {
