@@ -40,13 +40,13 @@ public class Joker extends Tile {
 
     @Override
     public String toString() {
-//        if (placeHolders.isEmpty()) {
-//            return "\u001B[35mJOKER\u001B[0m";
-//        }
-//        StringBuilder placeholdersText = new StringBuilder("JOKER(");
-//        placeHolders.forEach(tile -> placeholdersText.append(tile.getColoredTile()).append(", "));
-//        placeholdersText.setLength(placeholdersText.length() - 2);
-//        placeholdersText.append(")");
+        if (placeHolders.isEmpty()) {
+            return "\u001B[35mJOKER\u001B[0m";
+        }
+        StringBuilder placeholdersText = new StringBuilder("JOKER(");
+        placeHolders.forEach(tile -> placeholdersText.append(tile.getColoredTile()).append(", "));
+        placeholdersText.setLength(placeholdersText.length() - 2);
+        placeholdersText.append(")");
         return "\u001B[35mJOKER\u001B[0m";
     }
 

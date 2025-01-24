@@ -10,25 +10,25 @@ public class ComputerPlayer extends Player {
     private final BoardController boardController;
     private final PlayerController playerController;
 
-     public ComputerPlayer(String name, BoardController boardController, PlayerController playerController) {
+    public ComputerPlayer(String name, BoardController boardController, PlayerController playerController) {
         super(name);
         this.boardController = boardController;
         this.playerController = playerController;
     }
 
     public void takeTurn(Board board, Deck deck, PlayerController playerController) {
-         if (!this.hasPlayedInitialMeld()) {
-          if (playInitialMeld(board)) {
-            return;
-          }
-          } else {
-        if (playSetsFromHand(board)) {
-            return;
+        if (!this.hasPlayedInitialMeld()) {
+            if (playInitialMeld(board)) {
+                return;
+            }
+        } else {
+            if (playSetsFromHand(board)) {
+                return;
+            }
+            if (playTilesToBoardSets(board)) {
+                return;
+            }
         }
-        if (playTilesToBoardSets(board)) {
-            return;
-        }
-          }
         playerController.drawTile(this, deck);
     }
 
@@ -66,13 +66,12 @@ public class ComputerPlayer extends Player {
                     System.out.println("Trying to form a set with tiles: " + potentialSet);
                     if (newSet.isValid()) {
                         System.out.println("Set is valid: " + newSet);
-                        board.addSets(List.of(newSet)); // Add the set to the board
+                        board.addSets(List.of(newSet));
 
-                        // Use the playerController to remove tiles from the player's hand
                         if (playerController.removeTilesFromHand(this, potentialSet)) {
                             System.out.println("Removed tiles from hand: " + potentialSet);
                             foundValidSet = true;
-                            break; // Exit after placing the set
+                            break;
                         } else {
                             System.out.println("Failed to remove tiles from hand: " + potentialSet);
                         }
@@ -80,9 +79,9 @@ public class ComputerPlayer extends Player {
                         System.out.println("Set is invalid: " + potentialSet);
                     }
                 }
-                if (foundValidSet) break; // Stop searching if a valid set was added
+                if (foundValidSet) break;
             }
-            if (foundValidSet) break; // Stop searching if a valid set was added
+            if (foundValidSet) break;
         }
 
         if (!foundValidSet) {
@@ -93,14 +92,16 @@ public class ComputerPlayer extends Player {
     }
 
 
-
-
     private boolean playTilesToBoardSets(Board board) {
-        for (Tile tile : this.getHand().getTiles()) {
+        for (Tile tile : new ArrayList<>(this.getHand().getTiles())) {
             for (Set set : board.getSets()) {
                 if (set.canAddTile(tile)) {
                     set.addTile(tile);
-                    this.getHand().getTiles().remove(tile);
+                    if (playerController.removeTilesFromHand(this, List.of(tile))) {
+                        System.out.println("Removed tile from hand: " + tile);
+                    } else {
+                        System.out.println("Failed to remove tile from hand: " + tile);
+                    }
                     return true;
                 }
             }
@@ -108,9 +109,21 @@ public class ComputerPlayer extends Player {
         return false;
     }
 
+
     private int calculateSetPoints(Set set) {
-        return set.getTiles().stream().mapToInt(tile -> tile instanceof Joker ? 0 : tile.getNumber()).sum();
+        return set.getTiles().stream().mapToInt(tile -> {
+            if (tile instanceof Joker) {
+                Joker joker = (Joker) tile;
+                if (!joker.getPlaceHolders().isEmpty()) {
+                    return joker.getPlaceHolders().get(0).getNumber();
+                }
+                return 0;
+            } else {
+                return tile.getNumber();
+            }
+        }).sum();
     }
+
 
     @Override
     public boolean playSet(Set set, Board board) {

@@ -185,24 +185,14 @@ public class BoardController {
 
     private boolean canAddTileToSet(Set targetSet, Tile tile) {
         List<Tile> tempSet = new ArrayList<>(targetSet.getTiles());
-        if (tile instanceof Joker){
-            return true;
-        }
-        if(tempSet.get(tempSet.size()-1).getNumber() == 13){
-            return false;
-        }
-        if((tempSet.get(0).getColor().equals(tile.getColor()) && ((tempSet.get(0).getNumber()-tile.getNumber() == 1)||(tempSet.get(0).getNumber()-tile.getNumber() == -1))) ||
-                (tempSet.get(tempSet.size()-1).getColor().equals(tile.getColor()) && ((tempSet.get(tempSet.size()-1).getNumber()-tile.getNumber() == 1)||(tempSet.get(tempSet.size()-1).getNumber()-tile.getNumber() == -1)))){
-            return true;
-        }
-        if(tempSet.stream().anyMatch(t -> t.getColor().equals(tile.getColor())) && tempSet.stream().allMatch(t -> t.getNumber() == tile.getNumber())){
-            return true;
-        }
-        return false;
+        tempSet.add(tile);
+
+        return new Set(tempSet).isValid();
     }
-    public boolean splitUpdate(Set set,Tile tile){
+
+    public boolean splitUpdate(Set set, Tile tile) {
         List<Set> setsSplit = set.splitSet(tile);
-        if(setsSplit.size() == 1){
+        if (setsSplit.size() == 1) {
             return false;
         }
         board.removeSet(set);
@@ -210,8 +200,9 @@ public class BoardController {
 //        displayBoard();
         return true;
     }
-    public boolean mergeSets(int firstSetIndex,int secondSetIndex){
-        if(!board.mergeSets(firstSetIndex,secondSetIndex)){
+
+    public boolean mergeSets(int firstSetIndex, int secondSetIndex) {
+        if (!board.mergeSets(firstSetIndex, secondSetIndex)) {
             System.out.println("Could not merge sets: Invalid combination");
             return false;
         }
