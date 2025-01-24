@@ -25,33 +25,62 @@ public class Set {
         boolean validRun = isRun(tiles);
         if (validRun) {
             System.out.println("Set is a valid run.");
+            System.out.println(tiles);
             return true;
         }
         boolean validGroup = isGroup(tiles);
         if (validGroup) {
             System.out.println("Set is a valid group.");
+            System.out.println(tiles);
             return true;
         }
         System.out.println("Set is invalid: Not a run or group.");
         return false;
     }
-    public boolean isRun(List<Tile> tiles) {
-        List<Tile> nonJokers = tiles.stream().filter(tile -> !(tile instanceof Joker)).toList();
-        int jokerCount = (int) tiles.stream().filter(tile -> tile instanceof Joker).count();
-        if (nonJokers.stream().anyMatch(tile -> !tile.getColor().equals(nonJokers.get(0).getColor()))) {
-            System.out.println("Invalid run: Mixed colors.");
+
+  public boolean isRun(List<Tile> tiles) {
+    List<Tile> nonJokers = tiles.stream().filter(tile -> !(tile instanceof Joker)).toList();
+    int jokerCount = (int) tiles.stream().filter(tile -> tile instanceof Joker).count();
+
+    if (nonJokers.isEmpty()) {
+        System.out.println("Invalid run: Only Jokers present.");
+        return false;
+    }
+
+    String firstColor = nonJokers.get(0).getColor();
+    if (nonJokers.stream().anyMatch(tile -> !tile.getColor().equals(firstColor))) {
+        System.out.println("Invalid run: Mixed colors.");
+        return false;
+    }
+
+    List<Tile> sortedNonJokers = new ArrayList<>(nonJokers);
+    sortedNonJokers.sort(Comparator.comparingInt(Tile::getNumber));
+
+    for (int i = 0; i < sortedNonJokers.size() - 1; i++) {
+        int currentNumber = sortedNonJokers.get(i).getNumber();
+        int nextNumber = sortedNonJokers.get(i + 1).getNumber();
+
+        if (currentNumber == nextNumber) {
+            System.out.println("Invalid run: Duplicate numbers detected.");
             return false;
         }
-        for (int i = 0; i < nonJokers.size() - 1; i++) {
-            int diff = nonJokers.get(i + 1).getNumber() - nonJokers.get(i).getNumber() - 1;
-            if (diff > jokerCount) {
-                System.out.println("Invalid run: not a sequence of numbers");
-                return false;
-            }
-            jokerCount -= diff;
+
+        int gap = nextNumber - currentNumber - 1;
+        if (gap > jokerCount) {
+            System.out.println("Invalid run: Sequence gap cannot be filled by Jokers.");
+            return false;
         }
-        return true;
+        jokerCount -= gap;
     }
+
+
+    return true;
+}
+
+
+
+
+
     public boolean isGroup(List<Tile> tiles) {
         if (tiles.size() > 4){
             System.out.println("Invalid group: A group cannot have more than 4 tiles");

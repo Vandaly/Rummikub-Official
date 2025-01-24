@@ -37,8 +37,11 @@ public class Board {
         return sets.stream().allMatch(Set::isValid);
     }
 
-    public void addSets(List<Set> newSets){
-        for(Set set:newSets){
+    public void addSets(List<Set> newSets) {
+        for (Set set : newSets) {
+            if (set.isRun(set.getTiles())) {
+                set.getTiles().sort(Comparator.comparingInt(Tile::getNumber));
+            }
             sets.add(set);
         }
     }
