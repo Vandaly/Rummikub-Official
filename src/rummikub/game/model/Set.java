@@ -22,6 +22,11 @@ public class Set {
             System.out.println("Set is invalid: Less than 3 tiles.");
             return false;
         }
+        if(tiles.size() == 3 && tiles.stream().filter(tile -> tile instanceof Joker).count() == 2){
+            return true;
+        }
+        this.assignJokerPlaceHolders();
+//        System.out.println(this.getTiles().get(0).getColor()+ " "+this.getTiles().get(0).getNumber()+"\n"+this.getTiles().get(3).getColor()+" "+this.getTiles().get(3).getNumber());
         boolean validRun = isRun(tiles);
         if (validRun) {
             System.out.println("Set is a valid run.");
@@ -36,19 +41,19 @@ public class Set {
         return false;
     }
     public boolean isRun(List<Tile> tiles) {
-        List<Tile> nonJokers = tiles.stream().filter(tile -> !(tile instanceof Joker)).toList();
-        int jokerCount = (int) tiles.stream().filter(tile -> tile instanceof Joker).count();
-        if (nonJokers.stream().anyMatch(tile -> !tile.getColor().equals(nonJokers.get(0).getColor()))) {
+        if(tiles.size() > 13){
+            return false;
+        }
+        if (tiles.stream().anyMatch(tile -> !tile.getColor().equals(tiles.get(0).getColor()))) {
             System.out.println("Invalid run: Mixed colors.");
             return false;
         }
-        for (int i = 0; i < nonJokers.size() - 1; i++) {
-            int diff = nonJokers.get(i + 1).getNumber() - nonJokers.get(i).getNumber() - 1;
-            if (diff > jokerCount) {
+        for (int i = 0; i < tiles.size() - 1; i++) {
+            int diff = tiles.get(i + 1).getNumber() - tiles.get(i).getNumber() - 1;
+            if (diff != 0) {
                 System.out.println("Invalid run: not a sequence of numbers");
                 return false;
             }
-            jokerCount -= diff;
         }
         return true;
     }
@@ -58,12 +63,12 @@ public class Set {
             return false;
         }
         List<Tile> nonJokers = tiles.stream().filter(tile -> !(tile instanceof Joker)).toList();
-        if(nonJokers.stream().anyMatch(tile -> tile.getNumber() != nonJokers.get(0).getNumber())){
+        if(tiles.stream().anyMatch(tile -> tile.getNumber() != tiles.get(0).getNumber())){
             System.out.println("Invalid group: Numbers do not match.");
             return false;
         }
         java.util.Set<String> colors = new java.util.HashSet<>();
-        for (Tile tile : nonJokers) {
+        for (Tile tile : tiles) {
             if (!colors.add(tile.getColor())) {
                 System.out.println("Invalid group: Duplicate color detected - " + tile.getColor());
                 return false;
@@ -116,6 +121,50 @@ public class Set {
         }
         return tile.getNumber() == tiles.get(0).getNumber();
     }
+    public void assignJokerPlaceHolders(){
+        for(int i = 0; i < this.tiles.size();i++){
+            Tile currentTile = this.tiles.get(i);
+            if(currentTile instanceof Joker){
+                Joker joker = (Joker) currentTile;
+                joker.clearPlaceHolders();
+                joker.setPlaceHolders(determinePlaceHolder(i));
+            }
+        }
+    }
+    public List<Tile> determinePlaceHolder(int jokerIndex){
+        List<Integer> nonJokerNumbers = this.tiles.stream().filter(tile -> !(tile instanceof Joker)).map(Tile::getNumber).toList();
+        List<String> nonJokerColors = this.tiles.stream().map(Tile::getColor).toList();
+        boolean isGroup = nonJokerNumbers.stream().allMatch(number -> number.equals(nonJokerNumbers.get(0)));
+        List<String> availableColors = new ArrayList<>(List.of("RED","BLUE","YELLOW","BLACK").stream().filter(color -> !nonJokerColors.contains(color)).toList());
+        if(availableColors.isEmpty()){
+            availableColors.add("RED");
+        }
+        int setSize = this.tiles.size();
+        List<Tile> tiles = switch (setSize){
+            case 1,2 -> new ArrayList<>();
+            default -> {
+                Tile previousTile = jokerIndex > 0 ? this.tiles.get(jokerIndex-1):null;
+                Tile nextTile = jokerIndex < this.tiles.size()-1 ? this.tiles.get(jokerIndex+1):null;
+                List<Tile> placeHolders = new ArrayList<>();
+                Tile placeHolder;
+                if(previousTile != null){
+                    placeHolder = isGroup ? new Tile(previousTile.getNumber(),availableColors.get(0)):new Tile(previousTile.getNumber()+1,previousTile.getColor());
+                    placeHolders.add(placeHolder);
+                } else{
+                    if(nextTile instanceof Joker){
+                        nextTile = this.tiles.get(jokerIndex+2);
+                        placeHolder = isGroup ? new Tile(nextTile.getNumber(),availableColors.get(0)):new Tile(nextTile.getNumber()-2, nextTile.getColor());
+                    } else {
+                        placeHolder = isGroup ? new Tile(nextTile.getNumber(),availableColors.get(0)):new Tile(nextTile.getNumber()-1, nextTile.getColor());
+                    }
+
+                    placeHolders.add(placeHolder);
+                }
+                yield placeHolders;
+            }
+        };
+        return tiles;
+    }
 
     /**
      * Checks if the tile can be added to a run.
@@ -131,7 +180,6 @@ public class Set {
 
         return tile.getNumber() == min - 1 || tile.getNumber() == max + 1;
     }
-
     @Override
     public String toString() {
         return "Set: " + tiles.toString();
