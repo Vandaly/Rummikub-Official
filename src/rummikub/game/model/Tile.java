@@ -25,6 +25,13 @@ public class Tile {
         return color != null ? color.trim().toUpperCase() : null;
     }
 
+    public void setNumber(int number) {
+        this.number = number;
+    }
+
+    public void setColor(String color) {
+        this.color = color;
+    }
 
     public String getColoredTile() {
         String colorCode;
