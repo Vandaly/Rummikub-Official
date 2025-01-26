@@ -288,32 +288,31 @@ public class Server implements ServerProtocol,Runnable{
      *
      * @param handData The tiles in the player's hand.
      */
-    @Override
-    public String doHand(String handData) {
-        String clientName = Thread.currentThread().getName();
-
-        ClientHandler clientHandler = clients.stream()
-                .filter(c -> c.getClientName().equals(clientName))
-                .findFirst()
-                .orElse(null);
-
-        if (clientHandler == null) {
-            System.err.println("No client handler found for thread: " + Thread.currentThread().getName());
-            String errorMessage = Protocol.SERVER_ERROR + Protocol.COMMAND_SEPARATOR + "Client handler not found";
-            return errorMessage;
-        }
-        if (handData == null || handData.isEmpty()) {
-            System.err.println("Invalid hand data for client: " + Thread.currentThread().getName());
-            return Protocol.SERVER_ERROR + Protocol.COMMAND_SEPARATOR + "Invalid hand data";
-        }
-
-
-        String handMessage = Protocol.SERVER_HAND + Protocol.COMMAND_SEPARATOR + handData;
-
-        clientHandler.sendResponse(handMessage);
-
-        return handMessage;
+   @Override
+public String doHand(String handData) {
+    if (handData == null || handData.isEmpty()) {
+        System.err.println("Invalid hand data for the client");
+        return Protocol.SERVER_ERROR + Protocol.COMMAND_SEPARATOR + "Invalid hand data";
     }
+    String clientName = Thread.currentThread().getName();
+       ClientHandler clientHandler = null;
+       for (ClientHandler c : clients) {
+           if (c.getClientName().equals(clientName)) {
+               clientHandler = c;
+               break;
+           }
+       }
+
+       if (clientHandler == null) {
+        System.err.println("No client handler found for client: " + clientName);
+        return Protocol.SERVER_ERROR + Protocol.COMMAND_SEPARATOR + "Client handler not found";
+    }
+    String handMessage = Protocol.SERVER_HAND + Protocol.COMMAND_SEPARATOR + handData;
+    clientHandler.sendResponse(handMessage);
+    System.out.println("Hand sent to client: " + clientName);
+    return handMessage;
+}
+
 
 
 

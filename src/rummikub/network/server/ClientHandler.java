@@ -77,7 +77,6 @@ public class ClientHandler implements Runnable{
                             handDataBuilder.append(tile.toString());
                         }
                         String handData = handDataBuilder.toString();
-                        System.out.println("Preparing hand for " + clientHandler.getClientName() + ": " + handData);
                         Thread.currentThread().setName(clientHandler.getClientName());
                         server.doHand(handData);
                     }

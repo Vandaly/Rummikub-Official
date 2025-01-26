@@ -22,7 +22,7 @@ public class Client implements ClientProtocol,Runnable {
 //        String serverIP = scanner.nextLine();
 //        System.out.println("At what port do you want to connect?");
 //        int port = Integer.parseInt(scanner.nextLine());
-        Client client = new Client("localhost",8888,"Vandaly3333");
+        Client client = new Client("localhost",8888,"Vandaly");
         new Thread(client).start();
     }
 
@@ -67,18 +67,30 @@ public class Client implements ClientProtocol,Runnable {
             shutDown();
         }
     }
-    private void handleServerMessage(String message){
-        String [] parts = Protocol.decodeArgs(message);
-        switch (parts[0]){
+    private void handleServerMessage(String message) {
+        String[] parts = Protocol.decodeArgs(message);
+
+        switch (parts[0]) {
             case Protocol.SERVER_HELLO -> {
                 String playerNames = parts[1];
-                String features = parts.length>2 ? parts[2]:"no extra features";
-                handleHello(playerNames,features);
+                String features = parts.length > 2 ? parts[2] : "no extra features";
+                handleHello(playerNames, features);
             }
             case Protocol.SERVER_WELCOME -> handleWelcome(parts[1]);
-            default -> System.out.println("Server "+message);
+
+            case Protocol.SERVER_HAND -> {
+                if (parts.length < 2) {
+                    System.err.println("Invalid HAND message format: " + message);
+                    return;
+                }
+                String handData = parts[1];
+                handleHand(handData);
+            }
+
+            default -> System.out.println("Server " + message);
         }
     }
+
     public void sendMessage(String message){
         try {
             this.out.write(message);
