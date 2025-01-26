@@ -1,9 +1,14 @@
 package rummikub.network.server;
 
+import rummikub.game.model.Board;
+import rummikub.game.model.HumanPlayer;
+import rummikub.game.model.Player;
+import rummikub.game.model.Set;
 import rummikub.network.Protocol;
 
 import java.io.*;
 import java.net.Socket;
+import java.sql.SQLOutput;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,18 +20,23 @@ public class ClientHandler implements Runnable{
     private Socket socket;
     private Server server;
     private String clientName;
+    private HumanPlayer player;
 
     public ClientHandler(Socket socket, Server server,String clientName) {
         try {
             this.socket = socket;
             this.server = server;
             this.clientName = clientName;
+            this.player=new HumanPlayer(clientName);
             in = new BufferedReader(new InputStreamReader(this.socket.getInputStream()));
             out = new BufferedWriter(new OutputStreamWriter(this.socket.getOutputStream()));
         } catch (IOException e) {
             System.out.println("Error connecting with: "+clientName);
             shutDown();
         }
+    }
+    public Player getPlayer() {
+        return this.player;
     }
 
     @Override
@@ -49,14 +59,12 @@ public class ClientHandler implements Runnable{
     private void handleCommand(String message){
         String[] parts = message.split(Protocol.COMMAND_SEPARATOR);
         String action = parts[0];
-        List<String> readyPlayers = new ArrayList<>();
+        System.out.println("handleing commmammmmand");
 
         switch(action){
             case "READY":
-                readyPlayers.add(clientName);
-                if(readyPlayers.size() == server.getClients().size())
-                    server.handleReady();
-
+                System.out.println("Handling READY command from: " + clientName);
+                server.handleReady();
                 break;
             case "DISCONNECT":
                 this.shutDown();
@@ -90,4 +98,6 @@ public class ClientHandler implements Runnable{
     public String getClientName() {
         return clientName;
     }
+
+
 }

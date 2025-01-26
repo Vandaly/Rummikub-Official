@@ -10,8 +10,11 @@ import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 public class Server implements ServerProtocol,Runnable{
@@ -93,7 +96,10 @@ public class Server implements ServerProtocol,Runnable{
                             synchronized (clients){
                                 clients.add(clientHandler);
                             }
-                            new Thread(clientHandler).start();
+                            Thread clientThread = new Thread(clientHandler);
+                            clientThread.setName(clientName);
+                            System.out.println("Thread for " + clientName + " started with name: " + clientThread.getName());
+                            clientThread.start();
                             doWelcome(clientName);
                             System.out.println("Client " + clientName + " connected successfully!");
                             clientAccepted = true;
@@ -138,34 +144,62 @@ public class Server implements ServerProtocol,Runnable{
         playerNames+=playerName;
         return doHello(playerNames,features);
     }
-    public void handleCommand(String playerName, String message){
-        String[] parts = message.split(Protocol.COMMAND_SEPARATOR);
-        String action = parts[0];
-        switch(action){
-            case "DISCONNECT":
-
-            case "MOVES":
-
-        }
-    }
 
     /**
      * Handles the READY command sent by a client indicating they are ready to start a game.
      * Starts a game if all players are ready.
      */
-    private final ArrayList<String> readyPlayers = new ArrayList<>();
+    private List<Player> readyPlayers = Collections.synchronizedList(new ArrayList<>());
+    ArrayList<Player> players = new ArrayList<>();
+    private AtomicInteger readyCount = new AtomicInteger(0);
+
+
 
     @Override
     public String handleReady() {
-        ArrayList<Player> players = new ArrayList<>();
-        for(ClientHandler client:clients){
-            players.add(new HumanPlayer(client.getClientName()));
-        }
-        Game game = new Game(players);
-        game.setupGame();
+        String clientName = Thread.currentThread().getName();
+        System.out.println("Handling READY for: " + clientName);
 
+        Player player = getPlayerByName(clientName);
+        if (player == null) {
+            System.out.println("No player found for: " + clientName);
+            return null;
+        }
+
+        synchronized (readyPlayers) {
+            if (!readyPlayers.contains(player)) {
+                readyPlayers.add(player);
+                System.out.println(clientName + " marked as ready. Total ready: " + readyPlayers.size());
+            } else {
+                System.out.println(clientName + " is already marked as ready.");
+            }
+            if (readyCount.incrementAndGet() == clients.size()) {
+                System.out.println("All clients are ready. Starting game...");
+                startGame();
+            } else {
+                System.out.println("Ready count: " + readyCount.get() + ", Client size: " + clients.size());
+            }
+        }
         return null;
     }
+
+    private void startGame() {
+        System.out.println("Starting the game with " + readyPlayers.size() + " players...");
+        Game game = new Game(new ArrayList<>(readyPlayers));
+        game.setupGame();
+        readyPlayers.clear();
+        readyCount.set(0);
+    }
+
+    private Player getPlayerByName(String name) {
+        for (ClientHandler clientHandler : clients) {
+            if (clientHandler.getClientName().equals(name)) {
+                return clientHandler.getPlayer();
+            }
+        }
+        return null;
+    }
+
 
     /**
      * Handles the MOVES command sent by a client with their list of actions.
@@ -190,6 +224,7 @@ public class Server implements ServerProtocol,Runnable{
      */
     @Override
     public String handleHandRequest() {
+
         return null;
     }
 
@@ -250,6 +285,7 @@ public class Server implements ServerProtocol,Runnable{
      */
     @Override
     public String doHand(String handData) {
+
         return null;
     }
 
