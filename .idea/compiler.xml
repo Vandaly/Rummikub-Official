@@ -2,7 +2,7 @@
 <project version="4">
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
-      <module name="rummikub" options="--add-exports java.base/jdk.internal.misc=ALL-UNNAMED" />
+      <module name="rummikub" options="--add-exports java.base/jdk.internal.misc=ALL-UNNAMED --add-modules java.smartcardio" />
     </option>
   </component>
 </project>

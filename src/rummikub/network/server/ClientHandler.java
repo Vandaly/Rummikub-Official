@@ -1,17 +1,15 @@
 package rummikub.network.server;
 
-import rummikub.game.model.Board;
-import rummikub.game.model.HumanPlayer;
-import rummikub.game.model.Player;
-import rummikub.game.model.Set;
+import rummikub.game.model.*;
 import rummikub.network.Protocol;
 
+import javax.smartcardio.Card;
 import java.io.*;
 import java.net.Socket;
 import java.sql.SQLOutput;
 import java.util.ArrayList;
 import java.util.List;
-
+import java.util.stream.Collectors;
 
 
 public class ClientHandler implements Runnable{
@@ -65,6 +63,25 @@ public class ClientHandler implements Runnable{
             case "READY":
                 System.out.println("Handling READY command from: " + clientName);
                 server.handleReady();
+
+                if (server.isGameStarted()) {
+                    System.out.println("Game has started. Sending hands to all players...");
+
+                    for (ClientHandler clientHandler : server.getClients()) {
+                        Player player = clientHandler.getPlayer();
+                        StringBuilder handDataBuilder = new StringBuilder();
+                        for (Tile tile : player.getHand().getTiles()) {
+                            if (handDataBuilder.length() > 0) {
+                                handDataBuilder.append(",");
+                            }
+                            handDataBuilder.append(tile.toString());
+                        }
+                        String handData = handDataBuilder.toString();
+                        System.out.println("Preparing hand for " + clientHandler.getClientName() + ": " + handData);
+                        Thread.currentThread().setName(clientHandler.getClientName());
+                        server.doHand(handData);
+                    }
+                }
                 break;
             case "DISCONNECT":
                 this.shutDown();
@@ -98,6 +115,8 @@ public class ClientHandler implements Runnable{
     public String getClientName() {
         return clientName;
     }
+
+
 
 
 }

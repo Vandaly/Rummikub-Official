@@ -43,7 +43,9 @@ public class Game {
                 Tile tile = deck.drawTile();
                 player.getHand().addTile(tile);
             }
+
         }
+
 
         System.out.println("Game setup complete! Each player has been dealt 14 tiles.");
     }

@@ -9,10 +9,7 @@ import rummikub.network.Protocol;
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
@@ -22,6 +19,8 @@ public class Server implements ServerProtocol,Runnable{
     private List<ClientHandler> clients;
     private GameManager gameManager;
     private final String SERVER_FEATURES = "";
+    private boolean gameStarted = false;
+
 
     public static void main(String[] args) {
         int port = 8888;
@@ -189,7 +188,13 @@ public class Server implements ServerProtocol,Runnable{
         game.setupGame();
         readyPlayers.clear();
         readyCount.set(0);
+        gameStarted=true;
+
     }
+    public boolean isGameStarted() {
+        return gameStarted;
+    }
+
 
     private Player getPlayerByName(String name) {
         for (ClientHandler clientHandler : clients) {
@@ -285,9 +290,32 @@ public class Server implements ServerProtocol,Runnable{
      */
     @Override
     public String doHand(String handData) {
+        String clientName = Thread.currentThread().getName();
 
-        return null;
+        ClientHandler clientHandler = clients.stream()
+                .filter(c -> c.getClientName().equals(clientName))
+                .findFirst()
+                .orElse(null);
+
+        if (clientHandler == null) {
+            System.err.println("No client handler found for thread: " + Thread.currentThread().getName());
+            String errorMessage = Protocol.SERVER_ERROR + Protocol.COMMAND_SEPARATOR + "Client handler not found";
+            return errorMessage;
+        }
+        if (handData == null || handData.isEmpty()) {
+            System.err.println("Invalid hand data for client: " + Thread.currentThread().getName());
+            return Protocol.SERVER_ERROR + Protocol.COMMAND_SEPARATOR + "Invalid hand data";
+        }
+
+
+        String handMessage = Protocol.SERVER_HAND + Protocol.COMMAND_SEPARATOR + handData;
+
+        clientHandler.sendResponse(handMessage);
+
+        return handMessage;
     }
+
+
 
     /**
      * Broadcasts the TURN command to inform all players whose turn it is now.
