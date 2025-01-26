@@ -28,18 +28,16 @@ public class ClientHandler implements Runnable{
 
     @Override
     public void run() {
-        server.doWelcome(clientName);
         String message;
         try {
-            message = in.readLine();
-            while ((message != null)) {
+            while ((message = in.readLine()) != null) {
                 System.out.println("Received from " + clientName + ": " + message);
                 handleCommand(message);
-                out.newLine();
-                out.flush();
-                message = in.readLine();
+//                out.newLine();
+//                out.flush();
             }
         } catch (IOException e) {
+            e.printStackTrace();
             System.out.println("Error communicating with " + clientName+" error: "+e.getMessage());
         } finally {
             shutDown();

@@ -59,9 +59,11 @@ public class Client implements ClientProtocol,Runnable {
                 System.out.println("Server response "+message);
                 handleServerMessage(message);
             }
+            System.out.println("readLine() returned null, exiting loop.");
         } catch (IOException e) {
             System.out.println("Connection to the server lost: " + e.getMessage());
         } finally {
+            System.out.println("Shutting down finally");
             shutDown();
         }
     }
@@ -70,7 +72,7 @@ public class Client implements ClientProtocol,Runnable {
         switch (parts[0]){
             case Protocol.SERVER_HELLO -> {
                 String playerNames = parts[1];
-                String features = parts.length>2 ? parts[2]:"";
+                String features = parts.length>2 ? parts[2]:"no extra features";
                 handleHello(playerNames,features);
             }
             case Protocol.SERVER_WELCOME -> handleWelcome(parts[1]);
@@ -93,6 +95,7 @@ public class Client implements ClientProtocol,Runnable {
      */
     private void shutDown() {
         try {
+            new Exception("Shutdown stack trace").printStackTrace();
             if (in != null) in.close();
             if (out != null) out.close();
             if (socket != null) socket.close();
@@ -108,7 +111,7 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void handleHello(String players, String features) {
-        if(features.isEmpty()){
+        if (features == null || features.isEmpty()) {
             features = "no extra features available";
         }
         System.out.println("Players currently in Game: "+players+"\nServer extra features are: "+features);

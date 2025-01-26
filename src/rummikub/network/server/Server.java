@@ -45,13 +45,13 @@ public class Server implements ServerProtocol,Runnable{
     }
     public void stopServer() {
         try {
-            serverSocket.close();
             synchronized (clients) {
                 for (ClientHandler client : clients) {
                     client.shutDown();
                 }
             }
             System.out.println("All client connections have been closed.");
+            serverSocket.close();
         } catch (IOException e) {
             System.err.println("Error while stopping the server: " + e.getMessage());
         }
@@ -91,6 +91,7 @@ public class Server implements ServerProtocol,Runnable{
                                 clients.add(clientHandler);
                             }
                             new Thread(clientHandler).start();
+                            doWelcome(clientName);
                             System.out.println("Client " + clientName + " connected successfully!");
                             clientAccepted = true;
                         }
@@ -102,9 +103,9 @@ public class Server implements ServerProtocol,Runnable{
                 }finally {
                     if(!clientAccepted) {
                         clientSocket.close();
+                        tempIn.close();
+                        tempOut.close();
                     }
-                    tempIn.close();
-                    tempOut.close();
                 }
             }
         }catch (IOException e){
