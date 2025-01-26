@@ -1,6 +1,9 @@
 package rummikub.network.server;
 
 import rummikub.game.controller.GameManager;
+import rummikub.game.model.Game;
+import rummikub.game.model.HumanPlayer;
+import rummikub.game.model.Player;
 import rummikub.network.Protocol;
 
 import java.io.*;
@@ -135,13 +138,32 @@ public class Server implements ServerProtocol,Runnable{
         playerNames+=playerName;
         return doHello(playerNames,features);
     }
+    public void handleCommand(String playerName, String message){
+        String[] parts = message.split(Protocol.COMMAND_SEPARATOR);
+        String action = parts[0];
+        switch(action){
+            case "DISCONNECT":
+
+            case "MOVES":
+
+        }
+    }
 
     /**
      * Handles the READY command sent by a client indicating they are ready to start a game.
      * Starts a game if all players are ready.
      */
+    private final ArrayList<String> readyPlayers = new ArrayList<>();
+
     @Override
     public String handleReady() {
+        ArrayList<Player> players = new ArrayList<>();
+        for(ClientHandler client:clients){
+            players.add(new HumanPlayer(client.getClientName()));
+        }
+        Game game = new Game(players);
+        game.setupGame();
+
         return null;
     }
 
@@ -324,5 +346,7 @@ public class Server implements ServerProtocol,Runnable{
      *
      * @see Thread#run()
      */
-
+    public List<ClientHandler> getClients() {
+        return clients;
+    }
 }

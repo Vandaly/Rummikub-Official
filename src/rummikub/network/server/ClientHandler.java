@@ -1,7 +1,10 @@
 package rummikub.network.server;
 
+import rummikub.network.Protocol;
+
 import java.io.*;
 import java.net.Socket;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -44,6 +47,23 @@ public class ClientHandler implements Runnable{
         }
     }
     private void handleCommand(String message){
+        String[] parts = message.split(Protocol.COMMAND_SEPARATOR);
+        String action = parts[0];
+        List<String> readyPlayers = new ArrayList<>();
+
+        switch(action){
+            case "READY":
+                readyPlayers.add(clientName);
+                if(readyPlayers.size() == server.getClients().size())
+                    server.handleReady();
+
+                break;
+            case "DISCONNECT":
+                this.shutDown();
+                break;
+            case "MOVES":
+
+        }
 
     }
     public void sendResponse(String message){
