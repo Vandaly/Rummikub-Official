@@ -30,11 +30,13 @@ public class Set {
         boolean validRun = isRun(tiles);
         if (validRun) {
             System.out.println("Set is a valid run.");
+            System.out.println(tiles);
             return true;
         }
         boolean validGroup = isGroup(tiles);
         if (validGroup) {
             System.out.println("Set is a valid group.");
+            System.out.println(tiles);
             return true;
         }
         System.out.println("Set is invalid: Not a run or group.");
@@ -180,6 +182,7 @@ public class Set {
 
         return tile.getNumber() == min - 1 || tile.getNumber() == max + 1;
     }
+
     @Override
     public String toString() {
         return "Set: " + tiles.toString();
