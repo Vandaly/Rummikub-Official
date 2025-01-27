@@ -174,7 +174,7 @@ public class Server implements ServerProtocol,Runnable{
             }
             if (readyCount.incrementAndGet() == clients.size()) {
                 System.out.println("All clients are ready. Starting game...");
-                startGame();
+                doStart();
             } else {
                 System.out.println("Ready count: " + readyCount.get() + ", Client size: " + clients.size());
             }
@@ -182,15 +182,6 @@ public class Server implements ServerProtocol,Runnable{
         return null;
     }
 
-    private void startGame() {
-        System.out.println("Starting the game with " + readyPlayers.size() + " players...");
-        Game game = new Game(new ArrayList<>(readyPlayers));
-        game.setupGame();
-        readyPlayers.clear();
-        readyCount.set(0);
-        gameStarted=true;
-
-    }
     public boolean isGameStarted() {
         return gameStarted;
     }
@@ -280,7 +271,16 @@ public class Server implements ServerProtocol,Runnable{
      */
     @Override
     public void doStart() {
+        System.out.println("Starting the game with " + readyPlayers.size() + " players...");
+        Game game = new Game(new ArrayList<>(readyPlayers));
+        game.setupGame();
+        readyPlayers.clear();
+        readyCount.set(0);
+        gameStarted = true;
 
+        for (ClientHandler clientHandler : clients) {
+            clientHandler.sendResponse(Protocol.SERVER_START);
+        }
     }
 
     /**
