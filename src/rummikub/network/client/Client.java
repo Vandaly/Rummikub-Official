@@ -13,6 +13,7 @@ public class Client implements ClientProtocol,Runnable {
     private BufferedWriter out;
     private String clientName;
     private String features;
+    private ClientTUI view;
 
     public static void main(String[] args) {
 //        Scanner scanner = new Scanner(System.in);
@@ -22,7 +23,7 @@ public class Client implements ClientProtocol,Runnable {
 //        String serverIP = scanner.nextLine();
 //        System.out.println("At what port do you want to connect?");
 //        int port = Integer.parseInt(scanner.nextLine());
-        Client client = new Client("localhost",8888,"Vandaly");
+        Client client = new Client("localhost",8888,"J");
         new Thread(client).start();
     }
 
@@ -45,8 +46,8 @@ public class Client implements ClientProtocol,Runnable {
             try(BufferedReader consoleReader = new BufferedReader(new InputStreamReader(System.in))){
                 while (!socket.isClosed()){
                     System.out.println("Enter command:");
-                    String message = consoleReader.readLine();
-                    sendMessage(message);
+                    String input = consoleReader.readLine();
+                    handleUserInput(input);
                 }
             } catch (IOException e){
                 System.out.println("Failed to send message to the server "+e.getMessage());
@@ -67,30 +68,59 @@ public class Client implements ClientProtocol,Runnable {
             shutDown();
         }
     }
-    private void handleServerMessage(String message) {
-        String[] parts = Protocol.decodeArgs(message);
-
-        switch (parts[0]) {
-            case Protocol.SERVER_HELLO -> {
-                String playerNames = parts[1];
-                String features = parts.length > 2 ? parts[2] : "no extra features";
-                handleHello(playerNames, features);
-            }
-            case Protocol.SERVER_WELCOME -> handleWelcome(parts[1]);
-
-            case Protocol.SERVER_HAND -> {
-                if (parts.length < 2) {
-                    System.err.println("Invalid HAND message format: " + message);
-                    return;
+    private void handleUserInput(String input){
+        try {
+            String[] parts = input.trim().split(" ",2);
+            String command = parts[0].toUpperCase();
+            String arguments = parts.length > 1 ? parts[1]:"";
+            switch (command){
+                case Protocol.CLIENT_READY -> doReady();
+                case Protocol.CLIENT_MOVES -> {
+                    if(arguments.isEmpty()){
+                        view.showMessage("Use like this \nMoves [P,R11,1,0],[P,R12,2,1],[M,0,R11,1,0] or [] to draw");
+                    } else {
+                        doMoves(arguments);
+                    }
                 }
-                String handData = parts[1];
-                handleHand(handData);
+                case Protocol.CLIENT_BOARD -> doBoard();
+                case Protocol.CLIENT_HAND -> doHand();
+                case Protocol.CLIENT_PLAYAGAIN -> {
+                    if(!arguments.equalsIgnoreCase("YES") && !arguments.equalsIgnoreCase("NO")){
+                        view.showMessage("Type for example:\nPLAYAGAIN YES or NO");
+                    } else {
+                        doPlayAgain(arguments.toUpperCase());
+                    }
+                }
+                case Protocol.CLIENT_DISCONNECT -> doDisconnect();
+                case "HELP" -> view.printMenu();
+                default -> view.showMessage("Unknown command. Type to HELP to see available commands.");
             }
-
-            default -> System.out.println("Server " + message);
+        } catch (Exception e){
+            view.showMessage("Error process input: "+e.getMessage());
         }
     }
-
+    private void handleServerMessage(String message){
+        String [] parts = Protocol.decodeArgs(message);
+        switch (parts[0]){
+            case Protocol.SERVER_HELLO -> {
+                String playerNames = parts[1];
+                String features = parts.length>2 ? parts[2]:"no extra features";
+                handleHello(playerNames,features);
+            }
+            case Protocol.SERVER_WELCOME -> handleWelcome(parts[1]);
+            case Protocol.SERVER_START -> handleStart();
+            case Protocol.SERVER_HAND -> handleHand(parts[1]);
+            case Protocol.SERVER_TURN -> handleTurn(parts[1]);
+            case Protocol.SERVER_BOARD -> handleBoard(parts[1],parts[2],parts[3]);
+            case Protocol.SERVER_ROUND -> handleRound(parts[1]);
+            case Protocol.SERVER_ENDGAME -> handleEndGame(parts[1]);
+            case Protocol.SERVER_TIMEOUT -> handleTimeOut(parts[1]);
+            case Protocol.SERVER_INVALID -> handleInvalid(parts[1]);
+            case Protocol.SERVER_ERROR -> handleError(parts[1]);
+            case Protocol.SERVER_DISCONNECTED -> handleDisconnected(parts[1]);
+            default -> view.showMessage("Unknown server message "+message);
+        }
+    }
     public void sendMessage(String message){
         try {
             this.out.write(message);
@@ -123,10 +153,7 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void handleHello(String players, String features) {
-        if (features == null || features.isEmpty()) {
-            features = "no extra features available";
-        }
-        System.out.println("Players currently in Game: "+players+"\nServer extra features are: "+features);
+        view.displayHello(players,features);
     }
 
     /**
@@ -136,7 +163,7 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void handleWelcome(String playerName) {
-        System.out.println(playerName+" has joined the game.");
+       view.announceNewPlayer(playerName);
     }
 
     /**
@@ -144,7 +171,7 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void handleStart() {
-
+        view.announceGameStart();
     }
 
     /**
@@ -154,7 +181,7 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void handleHand(String handData) {
-
+        view.displayHand(handData);
     }
 
     /**
@@ -164,7 +191,8 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void handleTurn(String playerName) {
-
+        String announcement = playerName.equals(clientName) ? "YOUR":playerName;
+        view.announceTurn(announcement);
     }
 
     /**
@@ -176,7 +204,7 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void handleBoard(String boardData, String playerName, String movesHistory) {
-
+        view.displayBoardUpdate(boardData,playerName,movesHistory);
     }
 
     /**
@@ -186,7 +214,7 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void handleRound(String playerScores) {
-
+        view.announceRoundEnd(playerScores);
     }
 
     /**
@@ -196,7 +224,7 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void handleEndGame(String winner) {
-
+        view.announceGameEnd(winner);
     }
 
     /**
@@ -206,7 +234,7 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void handleTimeOut(String playerName) {
-
+        view.announceTimeOut(playerName);
     }
 
     /**
@@ -216,7 +244,15 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void handleInvalid(String code) {
-
+        String announcement = switch (code){
+            case Protocol.INVALID_UNKNOWN_COMMAND -> "You have sent an unknown request";
+            case Protocol.INVALID_ILLEGAL_ACTION -> "It is not possible to play this tile or it is not turn";
+            case Protocol.INVALID_TILE_NOT_OWNED -> "You do not have the tile in hand";
+            case Protocol.INVALID_TILE_ALREADY_EXISTS -> "There is already a tile there";
+            case Protocol.INVALID_INSUFFICIENT_POINTS -> "The initial meld needs to at least have a total of 30";
+            default -> "Unknown invalid code";
+        };
+        view.showMessage(announcement);
     }
 
     /**
@@ -226,7 +262,13 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void handleError(String code) {
-
+        String announcement = switch (code){
+            case Protocol.ERROR_PLAYER_UNKNOWN -> "Player not known to server or not in the lobby";
+            case Protocol.ERROR_INVALID_NAME -> "Player name invalid or already taken";
+            case Protocol.ERROR_UNSUPPORTED_FLAG -> "One or more of the player flags are unavailable";
+            default -> "Unknown error code";
+        };
+        view.showMessage(announcement);
     }
 
     /**
@@ -236,7 +278,7 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void handleDisconnected(String playerName) {
-
+        view.announceDisconnected(playerName);
     }
 
     /**
@@ -255,7 +297,8 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void doReady() {
-
+        sendMessage(Protocol.CLIENT_READY);
+        view.showMessage("You are now ready to start, waiting for other players!");
     }
 
     /**
@@ -266,7 +309,7 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void doMoves(String moveList) {
-
+        sendMessage(Protocol.CLIENT_MOVES+Protocol.COMMAND_SEPARATOR+moveList);
     }
 
     /**
@@ -274,7 +317,8 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void doBoard() {
-
+        sendMessage(Protocol.CLIENT_BOARD);
+        view.showMessage("Requested board from server.");
     }
 
     /**
@@ -282,7 +326,8 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void doHand() {
-
+        sendMessage(Protocol.CLIENT_HAND);
+        view.showMessage("Requested hand from server");
     }
 
     /**
@@ -292,7 +337,7 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void doPlayAgain(String response) {
-
+        sendMessage(Protocol.CLIENT_PLAYAGAIN+Protocol.COMMAND_SEPARATOR+response);
     }
 
     /**
@@ -300,7 +345,9 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void doDisconnect() {
-
+        sendMessage(Protocol.CLIENT_DISCONNECT);
+        view.showMessage("Disconnected from the server");
+        System.exit(0);
     }
 
     /**
