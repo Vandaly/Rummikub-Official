@@ -63,8 +63,9 @@ public class Tile {
 
     @Override
     public String toString() {
-        return getColoredTile();
+        return this.color + " " + this.getNumber(); // Assuming Tile has `color` and `value` fields.
     }
+
 
 
     @Override

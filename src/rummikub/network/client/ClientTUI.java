@@ -25,32 +25,30 @@ public class ClientTUI{
         latestHand = new StringBuilder();
     }
     private String formatTile(String tile) {
-        char colorCode = tile.charAt(0);
-        String value = tile.substring(1);
-        Protocol.TileColor tileColor = null;
-        String ansiColor = "\u001B[0m";
+        String[] parts = tile.trim().split(" ");
+        if (parts.length != 2) {
+            return "\u001B[0mUNKNOWN " + tile + "\u001B[0m";
+        }
 
-        for (Protocol.TileColor color : Protocol.TileColor.values()) {
-            if (color.getCode() == colorCode) {
-                tileColor = color;
-                ansiColor = switch (color.name()) {
-                    case "RED" -> "\u001B[31m";
-                    case "BLUE" -> "\u001B[34m";
-                    case "YELLOW" -> "\u001B[33m";
-                    case "BLACK" -> "\u001B[0m";
-                    case "JOKER" -> "\u001B[35m";
-                    default -> "\u001B[0m";
-                };
-                break;
+        String color = parts[0].toUpperCase();
+        String value = parts[1];
+
+        String colorCode = switch (color) {
+            case "RED" -> "\u001B[31m";   // Red
+            case "BLUE" -> "\u001B[34m";  // Blue
+            case "YELLOW" -> "\u001B[33m"; // Yellow
+            case "BLACK" -> "\u001B[37m"; //White
+            case "JOKER" -> "\u001B[35m"; // Magenta (Joker)
+            default -> {
+                System.out.println("DEBUG: Unknown color: " + color);
+                yield "\u001B[0m";
             }
-        }
+        };
 
-        if (tileColor == null) {
-            return ansiColor + "UNKNOWN " + value + "\u001B[0m";
-        }
-
-        return ansiColor + tileColor.name() + " " + value + "\u001B[0m";
+        String formattedTile = colorCode + color + " " + value + "\u001B[0m";
+        return formattedTile;
     }
+
 
     public void printMenu(){
         console.println(MENU);
@@ -83,10 +81,11 @@ public class ClientTUI{
             console.println(playerName.toUpperCase()+"'s turn");
         }
     }
-    public void displayHand(String handData){
-        StringBuilder formattedHand = new StringBuilder("your hand: [");
+    public void displayHand(String handData) {
+        handData = handData.replaceAll("\u001B\\[[;\\d]*m", "");
+        StringBuilder formattedHand = new StringBuilder("Your hand: [");
         if (handData.equals("[]")) {
-            formattedHand.append("] --> your hand is empty");
+            formattedHand.append("] --> Your hand is empty");
             latestHand = formattedHand;
             displayLatestHand();
             return;
@@ -94,15 +93,20 @@ public class ClientTUI{
 
         String[] hand = handData.replace("[", "").replace("]", "").split(",");
         for (int i = 0; i < hand.length; i++) {
-            formattedHand.append(formatTile(hand[i]));
+            String cleanedTile = hand[i].replaceAll("\u001B\\[[;\\d]*m", "").trim();
+            String formattedTile = formatTile(cleanedTile);
+            formattedHand.append(formattedTile);
             if (i < hand.length - 1) {
                 formattedHand.append(", ");
             }
         }
+
         formattedHand.append("]");
         latestHand = formattedHand;
         displayLatestHand();
     }
+
+
     public void displayLatestHand(){
         console.println("========== Current Hand ===========");
         console.println(latestHand);
@@ -199,5 +203,13 @@ public class ClientTUI{
     public void showMessage(String message){
         console.println(message);
     }
+
+
+
+        public static void main(String[] args) {
+            System.out.println("\u001B[31mRED\u001B[0m, \u001B[34mBLUE\u001B[0m, \u001B[33mYELLOW\u001B[0m, \u001B[30mBLACK\u001B[0m, \u001B[35mJOKER\u001B[0m");
+        }
+
+
 
 }

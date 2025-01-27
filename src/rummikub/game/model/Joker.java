@@ -41,14 +41,15 @@ public class Joker extends Tile {
     @Override
     public String toString() {
         if (placeHolders.isEmpty()) {
-            return "\u001B[35mJOKER\u001B[0m";
+            return "JOKER";
         }
         StringBuilder placeholdersText = new StringBuilder("JOKER(");
-        placeHolders.forEach(tile -> placeholdersText.append(tile.getColoredTile()).append(", "));
+        placeHolders.forEach(tile -> placeholdersText.append(tile.toString()).append(", "));
         placeholdersText.setLength(placeholdersText.length() - 2);
         placeholdersText.append(")");
-        return "\u001B[35mJOKER\u001B[0m";
+        return placeholdersText.toString();
     }
+
 
     @Override
     public boolean equals(Object o) {

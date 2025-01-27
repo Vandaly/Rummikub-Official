@@ -23,7 +23,7 @@ public class Client implements ClientProtocol,Runnable {
 //        String serverIP = scanner.nextLine();
 //        System.out.println("At what port do you want to connect?");
 //        int port = Integer.parseInt(scanner.nextLine());
-        Client client = new Client("localhost",8888,"maia");
+        Client client = new Client("localhost",8888,"vandalyy");
         new Thread(client).start();
     }
 
