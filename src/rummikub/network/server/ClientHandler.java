@@ -70,18 +70,26 @@ public class ClientHandler implements Runnable{
                     for (ClientHandler clientHandler : server.getClients()) {
                         Player player = clientHandler.getPlayer();
                         StringBuilder handDataBuilder = new StringBuilder();
+                        handDataBuilder.append("[");
                         for (Tile tile : player.getHand().getTiles()) {
-                            if (handDataBuilder.length() > 0) {
+                            if (handDataBuilder.length() > 1) {
                                 handDataBuilder.append(",");
                             }
-                            handDataBuilder.append(tile.toString());
+
+                            String normalizedTile = tile.toString().toUpperCase();
+                            handDataBuilder.append(normalizedTile);
                         }
+                        handDataBuilder.append("]");
+
                         String handData = handDataBuilder.toString();
-                        Thread.currentThread().setName(clientHandler.getClientName());
-                        server.doHand(handData);
+
+                        clientHandler.sendResponse(Protocol.SERVER_HAND + Protocol.COMMAND_SEPARATOR + handData);
+                        System.out.println("Hand sent to client: " + clientHandler.getClientName());
                     }
                 }
                 break;
+
+
             case "DISCONNECT":
                 this.shutDown();
                 break;

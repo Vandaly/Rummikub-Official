@@ -29,6 +29,7 @@ public class ClientTUI{
         String value = tile.substring(1);
         Protocol.TileColor tileColor = null;
         String ansiColor = "\u001B[0m";
+
         for (Protocol.TileColor color : Protocol.TileColor.values()) {
             if (color.getCode() == colorCode) {
                 tileColor = color;
@@ -43,8 +44,14 @@ public class ClientTUI{
                 break;
             }
         }
+
+        if (tileColor == null) {
+            return ansiColor + "UNKNOWN " + value + "\u001B[0m";
+        }
+
         return ansiColor + tileColor.name() + " " + value + "\u001B[0m";
     }
+
     public void printMenu(){
         console.println(MENU);
     }

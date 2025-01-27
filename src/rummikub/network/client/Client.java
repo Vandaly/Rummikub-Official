@@ -23,7 +23,7 @@ public class Client implements ClientProtocol,Runnable {
 //        String serverIP = scanner.nextLine();
 //        System.out.println("At what port do you want to connect?");
 //        int port = Integer.parseInt(scanner.nextLine());
-        Client client = new Client("localhost",8888,"J");
+        Client client = new Client("localhost",8888,"maia");
         new Thread(client).start();
     }
 
@@ -34,6 +34,7 @@ public class Client implements ClientProtocol,Runnable {
             this.out = new BufferedWriter(new OutputStreamWriter(this.socket.getOutputStream()));
             this.clientName = clientName;
             this.features = "";
+            this.view=new ClientTUI();
             doHello(clientName,features);
         }catch (IOException e){
             System.out.println("Error connecting to server: "+e.getMessage());
