@@ -250,4 +250,93 @@ public class SetTest {
         assertTrue(group3.isValid());
     }
 
+    @Test
+    public void testAssignJokerPlaceHolders() {
+        Set groupWithJokers = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(3, "BLUE"),
+                new Joker(),
+                new Tile(3, "GREEN")
+        ));
+        groupWithJokers.assignJokerPlaceHolders();
+
+        assertTrue(groupWithJokers.getTiles().stream().anyMatch(tile -> tile instanceof Joker));
+        assertTrue(groupWithJokers.getTiles().stream().anyMatch(tile -> tile.getColor().equals("RED")));
+    }
+
+    @Test
+    public void testDeterminePlaceHolder() {
+        Set setWithJokers = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Joker(),
+                new Tile(4, "RED")
+        ));
+
+        List<Tile> placeholders = setWithJokers.determinePlaceHolder(1);
+        assertNotNull(placeholders);
+        assertTrue(placeholders.size() > 0);
+    }
+
+    @Test
+    public void testAddTileToValidRun() {
+        Set run = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(4, "RED")
+        ));
+
+        run.addTile(new Tile(5, "RED"));
+        assertTrue(run.isValid());
+        assertEquals(3, run.getTiles().size());
+    }
+
+    @Test
+    public void testAddTileToInvalidRun() {
+        Set run = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(5, "RED")
+        ));
+
+        assertThrows(IllegalArgumentException.class, () -> run.addTile(new Tile(4, "RED")));
+    }
+
+    @Test
+    public void testSplitSetAtEnd() {
+        Set set = new Set(Arrays.asList(
+                new Tile(1, "RED"),
+                new Tile(2, "RED"),
+                new Tile(3, "RED")
+        ));
+
+        Tile tileToSplit = new Tile(3, "RED");
+        List<Set> sets = set.splitSet(tileToSplit);
+
+        assertEquals(2, sets.size());
+        assertEquals(2, sets.get(0).getTiles().size());
+        assertEquals(1, sets.get(1).getTiles().size());
+    }
+
+
+    @Test
+    public void testCanAddTileToGroup() {
+        Set group = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(3, "BLUE"),
+                new Tile(3, "GREEN")
+        ));
+
+        assertTrue(group.canAddTile(new Tile(3, "BLACK")));
+        assertFalse(group.canAddTile(new Tile(2, "RED")));
+    }
+
+    @Test
+    public void testCanAddTileToRun() {
+        Set run = new Set(Arrays.asList(
+                new Tile(3, "RED"),
+                new Tile(4, "RED")
+        ));
+
+        assertTrue(run.canAddTile(new Tile(5, "RED")));
+        assertFalse(run.canAddTile(new Tile(6, "BLUE")));
+    }
+
 }
