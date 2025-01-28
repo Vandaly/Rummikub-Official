@@ -1,9 +1,8 @@
 package rummikub.network.server;
 
 import rummikub.game.controller.GameManager;
-import rummikub.game.model.Game;
-import rummikub.game.model.HumanPlayer;
-import rummikub.game.model.Player;
+import rummikub.game.controller.PlayerController;
+import rummikub.game.model.*;
 import rummikub.network.Protocol;
 
 import java.io.*;
@@ -20,6 +19,9 @@ public class Server implements ServerProtocol,Runnable{
     private GameManager gameManager;
     private final String SERVER_FEATURES = "";
     private boolean gameStarted = false;
+    private PlayerController playerController;
+    private Player currentPlayer;
+
 
 
     public static void main(String[] args) {
@@ -42,11 +44,17 @@ public class Server implements ServerProtocol,Runnable{
         try {
             serverSocket = new ServerSocket(port);
             this.clients = new ArrayList<>();
-            this.gameManager = null;
+            List<Player> players = clients.stream()
+                    .map(ClientHandler::getPlayer)
+                    .collect(Collectors.toList());
+            this.gameManager = new GameManager(new Game(players), new Board(),new Deck(),players);
             System.out.println("Server started on port: "+port);
         }catch (IOException e){
             System.out.println("Error starting server: " + e.getMessage());
         }
+    }
+    public GameManager getGameManager() {
+        return this.gameManager;
     }
     public void stopServer() {
         try {
@@ -92,6 +100,8 @@ public class Server implements ServerProtocol,Runnable{
                             tempOut.newLine();
                             tempOut.flush();
                             ClientHandler clientHandler = new ClientHandler(clientSocket, this, clientName);
+                            Player player = new HumanPlayer(clientName); // Create a new player instance
+                            gameManager.addPlayer(player);
                             synchronized (clients){
                                 clients.add(clientHandler);
                             }
@@ -290,29 +300,8 @@ public class Server implements ServerProtocol,Runnable{
      */
    @Override
 public String doHand(String handData) {
-    if (handData == null || handData.isEmpty()) {
-        System.err.println("Invalid hand data for the client");
-        return Protocol.SERVER_ERROR + Protocol.COMMAND_SEPARATOR + "Invalid hand data";
-    }
-    String clientName = Thread.currentThread().getName();
-       ClientHandler clientHandler = null;
-       for (ClientHandler c : clients) {
-           if (c.getClientName().equals(clientName)) {
-               clientHandler = c;
-               break;
-           }
-       }
-
-       if (clientHandler == null) {
-        System.err.println("No client handler found for client: " + clientName);
-        return Protocol.SERVER_ERROR + Protocol.COMMAND_SEPARATOR + "Client handler not found";
-    }
-    String handMessage = Protocol.SERVER_HAND + Protocol.COMMAND_SEPARATOR + handData;
-    clientHandler.sendResponse(handMessage);
-    System.out.println("Hand sent to client: " + clientName);
-    return handMessage;
+    return handData;
 }
-
 
 
 
@@ -412,4 +401,5 @@ public String doHand(String handData) {
     public List<ClientHandler> getClients() {
         return clients;
     }
+
 }

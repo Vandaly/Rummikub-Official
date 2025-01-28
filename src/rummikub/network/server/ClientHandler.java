@@ -88,15 +88,26 @@ public class ClientHandler implements Runnable{
                     }
                 }
                 break;
-
-
             case "DISCONNECT":
                 this.shutDown();
                 break;
             case "MOVES":
+                if (parts[1].equals("[]")) {
+                    Player currentPlayer = this.player;
+//                    if (!server.getGameManager().isPlayerTurn(this.player)) {
+//                        sendResponse(Protocol.SERVER_INVALID + Protocol.COMMAND_SEPARATOR + Protocol.INVALID_ILLEGAL_ACTION);
+//                        return;
+//                    }
+                    server.getGameManager().getPlayerController().drawTile(currentPlayer,server.getGameManager().getGame().getDeck());
+                    sendResponse(Protocol.SERVER_HAND + Protocol.COMMAND_SEPARATOR + this.player.getHand().toString());
+                    server.getGameManager().moveToNextPlayer();
+                    //server.getGameManager().moveToNextPlayer();
 
+                } else {
+                    break;
+                }
+                break;
         }
-
     }
     public void sendResponse(String message){
         try {

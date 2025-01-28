@@ -18,20 +18,23 @@ public class Game {
         this.board = new Board();
         this.deck = new Deck();
         this.currentPlayerIndex = 0;
-        this.currentPlayer = players.get(currentPlayerIndex);
+        //this.currentPlayer = players.get(currentPlayerIndex);
     }
 
 
     public List<Player> getPlayers() {
         return players;
+
     }
 
     public Board getBoard() {
         return board;
+
     }
 
     public Deck getDeck() {
         return deck;
+
     }
 
 

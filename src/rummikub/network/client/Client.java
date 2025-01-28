@@ -310,6 +310,9 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void doMoves(String moveList) {
+        if (moveList.equals("[]")) {
+            System.out.println("You chose to draw a tile.");
+        }
         sendMessage(Protocol.CLIENT_MOVES+Protocol.COMMAND_SEPARATOR+moveList);
     }
 

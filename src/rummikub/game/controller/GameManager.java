@@ -7,16 +7,21 @@ import java.util.*;
 
 
 public class GameManager {
+    public Game getGame;
     private Board board;
     private Deck deck;
     private List<Player> players;
-    private int currentPlayerIndex;
+    public int currentPlayerIndex;
     private Timer turnTimer;
     private static final int TURN_TIME_LIMIT = 30;
     private Game game;
     private BoardController boardController;
     private PlayerController playerController;
 
+
+    public PlayerController getPlayerController() {
+        return playerController;
+    }
 
     public GameManager(Game game, Board board, Deck deck, List<Player> players) {
         this.board = board;
@@ -28,6 +33,14 @@ public class GameManager {
         this.boardController = new BoardController(board);
         this.playerController = new PlayerController();
     }
+
+    public Game getGame(){
+        return this.game;
+    }
+
+
+
+
 
 
     // Set: 1 2  3 /  3 4 5     123  345
@@ -164,10 +177,22 @@ public class GameManager {
         }
     }
 
+    public boolean isPlayerTurn(Player player) {
+        return players.get(currentPlayerIndex).equals(player);
+    }
 
-    private void moveToNextPlayer() {
+    public synchronized void addPlayer(Player player) {
+        if (!players.contains(player)) {
+            players.add(player);
+            System.out.println("Player " + player.getName() + " added to the game");
+        }
+    }
+
+
+    public void moveToNextPlayer() {
         currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
     }
+
 
     private List<Set> parseTiles(String input) {
         List<Set> sets = new ArrayList<>();
