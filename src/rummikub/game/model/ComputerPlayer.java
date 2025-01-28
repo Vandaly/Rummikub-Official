@@ -32,7 +32,7 @@ public class ComputerPlayer extends Player {
         playerController.drawTile(this, deck);
     }
 
-    private boolean playInitialMeld(Board board) {
+    public boolean playInitialMeld(Board board) {
         List<Tile> hand = new ArrayList<>(this.getHand().getTiles());
         for (int i = 0; i < hand.size(); i++) {
             for (int j = i + 1; j < hand.size(); j++) {
@@ -51,7 +51,7 @@ public class ComputerPlayer extends Player {
         return false;
     }
 
-    private boolean playSetsFromHand(Board board) {
+    public boolean playSetsFromHand(Board board) {
         List<Tile> hand = new ArrayList<>(this.getHand().getTiles());
         System.out.println("Starting to play sets from hand. Total tiles: " + hand.size());
 
@@ -92,7 +92,7 @@ public class ComputerPlayer extends Player {
     }
 
 
-    private boolean playTilesToBoardSets(Board board) {
+    public boolean playTilesToBoardSets(Board board) {
         for (Tile tile : new ArrayList<>(this.getHand().getTiles())) {
             for (Set set : board.getSets()) {
                 if (set.canAddTile(tile)) {
@@ -110,7 +110,7 @@ public class ComputerPlayer extends Player {
     }
 
 
-    private int calculateSetPoints(Set set) {
+    public int calculateSetPoints(Set set) {
         return set.getTiles().stream().mapToInt(tile -> {
             if (tile instanceof Joker) {
                 Joker joker = (Joker) tile;
