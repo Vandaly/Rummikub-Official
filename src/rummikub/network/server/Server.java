@@ -100,7 +100,7 @@ public class Server implements ServerProtocol,Runnable{
                             tempOut.newLine();
                             tempOut.flush();
                             ClientHandler clientHandler = new ClientHandler(clientSocket, this, clientName);
-                            Player player = new HumanPlayer(clientName); // Create a new player instance
+                            Player player = new HumanPlayer(clientName);
                             gameManager.addPlayer(player);
                             synchronized (clients){
                                 clients.add(clientHandler);
@@ -214,8 +214,18 @@ public class Server implements ServerProtocol,Runnable{
      */
     @Override
     public String handleMoves(String moveList) {
-        return null;
+        System.out.println("Received moveList: " + moveList);
+
+        if (moveList.equals("[]")) {
+            Player currentPlayer = gameManager.getPlayers().get(gameManager.currentPlayerIndex);
+            System.out.println(currentPlayer.getName() + " is drawing a tile.");
+            gameManager.getPlayerController().drawTile(currentPlayer,getGameManager().getGame.getDeck());
+        }
+        return Protocol.SERVER_HAND + Protocol.COMMAND_SEPARATOR + currentPlayer.getHand().toString();
+
     }
+
+
 
     /**
      * Handles the BOARD command sent by a client to request the current board state.
@@ -282,8 +292,7 @@ public class Server implements ServerProtocol,Runnable{
     @Override
     public void doStart() {
         System.out.println("Starting the game with " + readyPlayers.size() + " players...");
-        Game game = new Game(new ArrayList<>(readyPlayers));
-        game.setupGame();
+        gameManager.getGame.setupGame();
         readyPlayers.clear();
         readyCount.set(0);
         gameStarted = true;
@@ -291,6 +300,9 @@ public class Server implements ServerProtocol,Runnable{
         for (ClientHandler clientHandler : clients) {
             clientHandler.sendResponse(Protocol.SERVER_START);
         }
+        Player firstPlayer = gameManager.getPlayers().get(gameManager.currentPlayerIndex);
+        System.out.println("First turn for: " + firstPlayer.getName());
+        doTurn(firstPlayer.getName());
     }
 
     /**
@@ -311,9 +323,21 @@ public String doHand(String handData) {
      * @param playerName The name of the player whose turn it is.
      */
     @Override
-    public void doTurn(String playerName) {
-
+    public synchronized void doTurn(String playerName) {
+        System.out.println("Current turn for: " + playerName);
+        for (ClientHandler clientHandler : clients) {
+            System.out.println("Sending TURN message to: " + clientHandler.getClientName());
+            clientHandler.sendResponse(Protocol.SERVER_TURN + Protocol.COMMAND_SEPARATOR + playerName);
+        }
     }
+
+    public synchronized void advanceTurn() {
+        gameManager.moveToNextPlayer();
+        Player nextPlayer = gameManager.getPlayers().get(gameManager.currentPlayerIndex);
+        doTurn(nextPlayer.getName());
+    }
+
+
 
     /**
      * Broadcasts the BOARD command to inform all players about the current board's state.

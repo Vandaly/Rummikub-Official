@@ -17,7 +17,9 @@ public class GameManager {
     private Game game;
     private BoardController boardController;
     private PlayerController playerController;
-
+    public List<Player> getPlayers() {
+        return players;
+    }
 
     public PlayerController getPlayerController() {
         return playerController;
@@ -178,8 +180,15 @@ public class GameManager {
     }
 
     public boolean isPlayerTurn(Player player) {
+        System.out.println("Current player: " + players.get(currentPlayerIndex).getName());
+        System.out.println("Checking turn for player: " + player.getName());
         return players.get(currentPlayerIndex).equals(player);
     }
+    public void setGame(Game game) {
+        this.game = game;
+    }
+
+
 
     public synchronized void addPlayer(Player player) {
         if (!players.contains(player)) {
@@ -191,7 +200,9 @@ public class GameManager {
 
     public void moveToNextPlayer() {
         currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
+        System.out.println("Turn advanced. Current player index: " + currentPlayerIndex + ", Player: " + players.get(currentPlayerIndex).getName());
     }
+
 
 
     private List<Set> parseTiles(String input) {

@@ -2,6 +2,7 @@ package rummikub.game.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public abstract class Player {
     protected Hand hand;
@@ -98,4 +99,19 @@ public abstract class Player {
      * @param board The game board where the replacement takes place.
      * @return true if the replacement was successful, false otherwise.
      */
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Player player = (Player) o;
+        return Objects.equals(name, player.name); // Compare names for equality
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name); // Generate hash based on the name
+    }
+
 }

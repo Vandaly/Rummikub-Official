@@ -111,8 +111,10 @@ public class Client implements ClientProtocol,Runnable {
             case Protocol.SERVER_WELCOME -> handleWelcome(parts[1]);
             case Protocol.SERVER_START -> handleStart();
             case Protocol.SERVER_HAND -> handleHand(parts[1]);
-            case Protocol.SERVER_TURN -> handleTurn(parts[1]);
-            case Protocol.SERVER_BOARD -> handleBoard(parts[1],parts[2],parts[3]);
+            case Protocol.SERVER_TURN -> {
+                System.out.println("Handling TURN for: " + parts[1]); // Debugging
+                handleTurn(parts[1]);
+            }            case Protocol.SERVER_BOARD -> handleBoard(parts[1],parts[2],parts[3]);
             case Protocol.SERVER_ROUND -> handleRound(parts[1]);
             case Protocol.SERVER_ENDGAME -> handleEndGame(parts[1]);
             case Protocol.SERVER_TIMEOUT -> handleTimeOut(parts[1]);
@@ -192,9 +194,11 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void handleTurn(String playerName) {
-        String announcement = playerName.equals(clientName) ? "YOUR":playerName;
+        String announcement = playerName.equals(clientName) ? "YOUR TURN" : playerName + "'s turn";
+        System.out.println("Turn announcement: " + announcement);
         view.announceTurn(announcement);
     }
+
 
     /**
      * Handles the BOARD broadcast updating board state and latest player's moves.

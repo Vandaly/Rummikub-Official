@@ -92,23 +92,30 @@ public class ClientHandler implements Runnable{
                 this.shutDown();
                 break;
             case "MOVES":
-                if (parts[1].equals("[]")) {
-                    Player currentPlayer = this.player;
-//                    if (!server.getGameManager().isPlayerTurn(this.player)) {
-//                        sendResponse(Protocol.SERVER_INVALID + Protocol.COMMAND_SEPARATOR + Protocol.INVALID_ILLEGAL_ACTION);
-//                        return;
-//                    }
-                    server.getGameManager().getPlayerController().drawTile(currentPlayer,server.getGameManager().getGame().getDeck());
-                    sendResponse(Protocol.SERVER_HAND + Protocol.COMMAND_SEPARATOR + this.player.getHand().toString());
-                    server.getGameManager().moveToNextPlayer();
-                    //server.getGameManager().moveToNextPlayer();
+                System.out.println("macar aici INTRA???????????????????????????????????????");
 
-                } else {
-                    break;
+                if (!server.getGameManager().isPlayerTurn(this.player)) {
+                    System.out.println("Invalid move attempt: Not " + player.getName() + "'s turn.");
+                    sendResponse(Protocol.SERVER_INVALID + Protocol.COMMAND_SEPARATOR + Protocol.INVALID_ILLEGAL_ACTION);
+                    return;
                 }
+                String moveList = parts[1];
+                String response = server.handleMoves(moveList);
+
+                if (response == null) {
+                    System.out.println("Move processed successfully for " + player.getName());
+                    server.advanceTurn();
+                } else {
+                    sendResponse(response);
+                }
+
                 break;
+
+
+
         }
     }
+
     public void sendResponse(String message){
         try {
             out.write(message);
