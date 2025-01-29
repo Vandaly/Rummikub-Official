@@ -2,12 +2,12 @@ package rummikub.game.controller;
 
 import rummikub.game.model.*;
 import rummikub.game.model.Set;
+import rummikub.network.Protocol;
 
 import java.util.*;
 
 
 public class GameManager {
-    public Game getGame;
     private Board board;
     private Deck deck;
     private List<Player> players;
@@ -38,6 +38,9 @@ public class GameManager {
 
     public Game getGame(){
         return this.game;
+    }
+    public Board getBoard(){
+        return this.board;
     }
 
 
@@ -203,8 +206,6 @@ public class GameManager {
         System.out.println("Turn advanced. Current player index: " + currentPlayerIndex + ", Player: " + players.get(currentPlayerIndex).getName());
     }
 
-
-
     private List<Set> parseTiles(String input) {
         List<Set> sets = new ArrayList<>();
         if (input == null || input.isBlank()) {
@@ -231,5 +232,68 @@ public class GameManager {
             System.out.println("Error parsing tiles: " + e.getMessage());
         }
         return sets;
+    }
+    public String executeMoves(String[] moveList,Player player){
+        String success = "1";
+        if(!isPlayerTurn(player)){
+            System.out.println("Not your turn");
+            return Protocol.INVALID_ILLEGAL_ACTION;
+        }
+        if(moveList[0].equals("[]")) {
+            System.out.println(moveList);
+            playerController.drawTile(player,deck);
+            return success;
+        }
+        List<Set> originalBoard = boardController.deepCopyBoardSets(board.getSets());
+        List<Tile> originalHand = playerController.deepCopyHand(player.getHand().getTiles());
+        for(String move:moveList){
+            String[] parts = move.split(",");
+            String action = parts[0];
+            if(action.equals("P")){
+                String tileData = parts[1];
+                int toSetIndex = Integer.parseInt(parts[2]);
+                int toIndex = Integer.parseInt(parts[3]);
+                Tile tile = parseTile(tileData);
+                if(!player.getHand().contains(tile)){
+                    return Protocol.INVALID_TILE_NOT_OWNED;
+                }
+                if(!boardController.placeTile(board,toSetIndex,tile,toIndex)){
+                    return Protocol.INVALID_TILE_ALREADY_EXISTS;
+                }
+                playerController.removeTilesFromHand(player,List.of(tile));
+
+            } else{
+                int fromSetIndex = Integer.parseInt(parts[1]);
+                String tileData = parts[2];
+                int toSetIndex = Integer.parseInt(parts[3]);
+                int toIndex = Integer.parseInt(parts[4]);
+                Tile tile = parseTile(tileData);
+                if(!boardController.moveTile(board,fromSetIndex,tile,toSetIndex,toIndex)){
+                    return Protocol.INVALID_TILE_ALREADY_EXISTS;
+                }
+
+            }
+        }
+        System.out.println(board.toProtocolFormat());
+        if(!boardController.validateBoard(board)){
+            boardController.revertState(board, originalBoard);
+            player.getHand().setTiles(originalHand);
+            return Protocol.INVALID_ILLEGAL_ACTION;
+        }
+        return success;
+    }
+    private Tile parseTile(String tileData){
+        if(tileData.equals("J")){
+            return new Joker();
+        }
+        char color = tileData.charAt(0);
+        int number = Integer.parseInt(tileData.substring(1));
+        Tile tile = switch (color){
+            case 'R' -> new Tile(number,"RED");
+            case 'B' -> new Tile(number,"BLACK");
+            case 'b' -> new Tile(number,"BLUE");
+            default -> new Tile(number,"YELLOW");
+        };
+        return tile;
     }
 }

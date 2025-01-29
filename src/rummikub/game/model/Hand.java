@@ -48,8 +48,9 @@ public class Hand implements Iterable<Tile>{
                           .filter(tile -> tile instanceof Joker)
                           .count();
     }
-
-
+    public String toStringProtocolFormat(){
+        return "["+this.tiles.stream().map(Tile::toProtocolFormat).collect(Collectors.joining(","))+"]";
+    }
     @Override
     public String toString() {
         return "Hand: " + tiles.toString();

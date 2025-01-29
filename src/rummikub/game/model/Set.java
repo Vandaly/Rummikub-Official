@@ -1,6 +1,7 @@
 package rummikub.game.model;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class Set {
     private List<Tile> tiles;
@@ -181,6 +182,9 @@ public class Set {
         int max = tiles.get(tiles.size() - 1).getNumber();
 
         return tile.getNumber() == min - 1 || tile.getNumber() == max + 1;
+    }
+    public String toProtocolFormat(){
+        return "["+tiles.stream().map(Tile::toProtocolFormat).collect(Collectors.joining(","))+"]";
     }
 
     @Override

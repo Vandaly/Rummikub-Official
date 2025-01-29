@@ -32,6 +32,28 @@ public class Tile {
     public void setColor(String color) {
         this.color = color;
     }
+    public String toProtocolFormat() {
+        String code;
+        String color = getColor() == null ? "j":getColor();
+        switch (color) {
+            case "RED":
+                code = "R";
+                break;
+            case "BLACK":
+                code = "B";
+                break;
+            case "YELLOW":
+                code = "Y";
+                break;
+            case "BLUE":
+                code = "b";
+                break;
+            default:
+                code = "J";
+                return code;
+        }
+        return code + number;
+    }
 
     public String getColoredTile() {
         String colorCode;

@@ -1,7 +1,6 @@
 package rummikub.network.client;
 
-import rummikub.game.model.Set;
-import rummikub.game.model.Tile;
+
 import rummikub.network.Protocol;
 
 import java.io.PrintWriter;
@@ -25,27 +24,26 @@ public class ClientTUI{
         latestHand = new StringBuilder();
     }
     private String formatTile(String tile) {
-        String[] parts = tile.trim().split(" ");
-        if (parts.length != 2) {
+        String[] parts = tile.trim().split(",");
+        if (tile == null || tile.isEmpty()) {
             return "\u001B[0mUNKNOWN " + tile + "\u001B[0m";
         }
 
-        String color = parts[0].toUpperCase();
-        String value = parts[1];
+        char code = tile.charAt(0);
+        String value = tile.substring(1);
+        String colorName;
+        String colorCode;
+        switch (code){
+            case 'R' -> { colorName = "RED"; colorCode = "\u001B[31m"; }
+            case 'B' -> { colorName = "BLACK"; colorCode = "\u001B[37m"; }
+            case 'Y' -> { colorName = "YELLOW"; colorCode = "\u001B[33m"; }
+            case 'b' -> { colorName = "BLUE"; colorCode = "\u001B[34m"; }
+            case 'J' -> { colorName = "JOKER"; colorCode = "\u001B[35m"; }
+            default -> {colorName = "UNKNOWN"; colorCode = "\u001B[0m";}
+        }
 
-        String colorCode = switch (color) {
-            case "RED" -> "\u001B[31m";   // Red
-            case "BLUE" -> "\u001B[34m";  // Blue
-            case "YELLOW" -> "\u001B[33m"; // Yellow
-            case "BLACK" -> "\u001B[37m"; //White
-            case "JOKER" -> "\u001B[35m"; // Magenta (Joker)
-            default -> {
-                System.out.println("DEBUG: Unknown color: " + color);
-                yield "\u001B[0m";
-            }
-        };
 
-        String formattedTile = colorCode + color + " " + value + "\u001B[0m";
+        String formattedTile = colorCode + colorName + " "+value + "\u001B[0m";
         return formattedTile;
     }
 

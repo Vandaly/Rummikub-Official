@@ -1,7 +1,5 @@
 package rummikub.network.server;
 
-import java.util.List;
-
 /**
  * Defines the server-side protocol for communication with the clients
  * in the Rummikub game.
@@ -18,12 +16,13 @@ public interface ServerProtocol {
      * Handles the READY command sent by a client indicating they are ready to start a game.
      * Starts a game if all players are ready.
      */
-    String handleReady();
+    void handleReady();
     /**
      * Handles the MOVES command sent by a client with their list of actions.
+     *
      * @param moveList The list of moves made by the player in their turn.
      */
-    String handleMoves(String moveList);
+    void handleMoves(String moveList, ClientHandler clientHandler);
 
     /**
      * Handles the BOARD command sent by a client to request the current board state.
@@ -66,9 +65,8 @@ public interface ServerProtocol {
 
     /**
      * Sends the HAND command to provide the client with their hand of tiles.
-     * @param handData The tiles in the player's hand.
      */
-    String doHand(String handData);
+    void doHand(ClientHandler clientHandler);
 
     /**
      * Broadcasts the TURN command to inform all players whose turn it is now.
@@ -104,9 +102,10 @@ public interface ServerProtocol {
 
     /**
      * Sends the INVALID command to inform a client about an invalid move or action.
+     *
      * @param code The invalid command error code.
      */
-    String doInvalid(String code);
+    void doInvalid(String code,ClientHandler handler);
 
     /**
      * Sends the ERROR command to inform a client about an error.

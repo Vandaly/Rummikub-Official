@@ -83,6 +83,9 @@ public class Board {
         }
         return false;
     }
+    public String toProtocolFormat(){
+        return sets.stream().map(Set::toProtocolFormat).collect(Collectors.joining(","));
+    }
     public void removeSet(Set set){
         sets.remove(set);
     }

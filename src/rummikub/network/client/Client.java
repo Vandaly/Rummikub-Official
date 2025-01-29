@@ -23,7 +23,7 @@ public class Client implements ClientProtocol,Runnable {
 //        String serverIP = scanner.nextLine();
 //        System.out.println("At what port do you want to connect?");
 //        int port = Integer.parseInt(scanner.nextLine());
-        Client client = new Client("localhost",8888,"vandaly");
+        Client client = new Client("localhost",8888,"Jack");
         new Thread(client).start();
     }
 
@@ -34,7 +34,7 @@ public class Client implements ClientProtocol,Runnable {
             this.out = new BufferedWriter(new OutputStreamWriter(this.socket.getOutputStream()));
             this.clientName = clientName;
             this.features = "";
-            this.view=new ClientTUI();
+            this.view = new ClientTUI();
             doHello(clientName,features);
         }catch (IOException e){
             System.out.println("Error connecting to server: "+e.getMessage());
@@ -199,7 +199,6 @@ public class Client implements ClientProtocol,Runnable {
         view.announceTurn(announcement);
     }
 
-
     /**
      * Handles the BOARD broadcast updating board state and latest player's moves.
      *
@@ -357,17 +356,4 @@ public class Client implements ClientProtocol,Runnable {
         view.showMessage("Disconnected from the server");
         System.exit(0);
     }
-
-    /**
-     * When an object implementing interface {@code Runnable} is used
-     * to create a thread, starting the thread causes the object's
-     * {@code run} method to be called in that separately executing
-     * thread.
-     * <p>
-     * The general contract of the method {@code run} is that it may
-     * take any action whatsoever.
-     *
-     * @see Thread#run()
-     */
-
 }

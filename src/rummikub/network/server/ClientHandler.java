@@ -56,62 +56,25 @@ public class ClientHandler implements Runnable{
     }
     private void handleCommand(String message){
         String[] parts = message.split(Protocol.COMMAND_SEPARATOR);
+        if (!message.contains(Protocol.COMMAND_SEPARATOR) && parts.length>2) {
+            server.doInvalid(Protocol.INVALID_UNKNOWN_COMMAND,this);
+            return;
+        }
         String action = parts[0];
         System.out.println("handleing commmammmmand");
-
         switch(action){
-            case "READY":
+            case "READY"-> {
                 System.out.println("Handling READY command from: " + clientName);
                 server.handleReady();
-
-                if (server.isGameStarted()) {
-                    System.out.println("Game has started. Sending hands to all players...");
-
-                    for (ClientHandler clientHandler : server.getClients()) {
-                        Player player = clientHandler.getPlayer();
-                        StringBuilder handDataBuilder = new StringBuilder();
-                        handDataBuilder.append("[");
-                        for (Tile tile : player.getHand().getTiles()) {
-                            if (handDataBuilder.length() > 1) {
-                                handDataBuilder.append(",");
-                            }
-
-                            String normalizedTile = tile.toString().toUpperCase();
-                            handDataBuilder.append(normalizedTile);
-                        }
-                        handDataBuilder.append("]");
-
-                        String handData = handDataBuilder.toString();
-
-                        clientHandler.sendResponse(Protocol.SERVER_HAND + Protocol.COMMAND_SEPARATOR + handData);
-                        System.out.println("Hand sent to client: " + clientHandler.getClientName());
-                    }
-                }
-                break;
-            case "DISCONNECT":
+            }
+            case "MOVES"-> {
+                System.out.println("Handling MOVES command form: "+clientName);
+                server.handleMoves(parts[1],this);
+            }
+            case "DISCONNECT"-> {
+                server.doDisconnected(clientName);
                 this.shutDown();
-                break;
-            case "MOVES":
-                System.out.println("macar aici INTRA???????????????????????????????????????");
-
-                if (!server.getGameManager().isPlayerTurn(this.player)) {
-                    System.out.println("Invalid move attempt: Not " + player.getName() + "'s turn.");
-                    sendResponse(Protocol.SERVER_INVALID + Protocol.COMMAND_SEPARATOR + Protocol.INVALID_ILLEGAL_ACTION);
-                    return;
-                }
-                String moveList = parts[1];
-                String response = server.handleMoves(moveList);
-
-                if (response == null) {
-                    System.out.println("Move processed successfully for " + player.getName());
-                    server.advanceTurn();
-                } else {
-                    sendResponse(response);
-                }
-
-                break;
-
-
+            }
 
         }
     }
