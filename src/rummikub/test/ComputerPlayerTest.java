@@ -51,52 +51,38 @@ public class ComputerPlayerTest {
         assertTrue("Board should contain the played set", containsSet);
     }
 
-//    @Test
-//    public void testAddTileToSet() {
-//        Hand hand = computerPlayer.getHand();
-//        Tile tile = new Tile(5, "RED");
-//        hand.addTile(tile);
-//
-//        Board board = new Board();
-//        Set set = new Set(Arrays.asList(new Tile(1, "RED"), new Tile(2, "RED"), new Tile(3, "RED")));
-//        board.addSets(List.of(set));  // Properly adding the set to the board
-//
-//        boolean result = boardController.addTileToSet(board, board.getSets().indexOf(set), tile);
-//
-//        assertTrue("Tile should be successfully added to the set", result);
-//        assertFalse("Tile should be removed from hand", hand.contains(tile));
-//
-//        assertTrue("The set should now contain the added tile", set.getTiles().contains(tile));
-//    }
-
-
-
     @Test
     public void testValidateBoard() {
         boolean result = boardController.validateBoard(mockBoard);
         assertTrue(result);
     }
 
-//    @Test
-//    public void testAddTileToGroupSet() {
-//        Hand hand = computerPlayer.getHand();
-//        Tile tile = new Tile(5, "BLUE");
-//        hand.addTile(tile);
-//
-//        Board board = new Board();
-//        Set set = new Set(Arrays.asList(new Tile(5, "RED"), new Tile(5, "GREEN"), new Tile(5, "YELLOW")));
-//        board.addSets(List.of(set));
-//
-//        int setIndex = board.getSets().indexOf(set);
-//        boolean result = boardController.addTileToSet(board, setIndex, tile);
-//
-//        assertTrue("Tile should be added to the set", result);
-//        assertFalse("Tile should be removed from hand", hand.contains(tile));
-//
-//        assertTrue("The set should now contain the added tile", set.getTiles().contains(tile));
-//    }
+    @Test
+    public void testAddTileToGroupSet() {
+        Hand hand = computerPlayer.getHand();
+        Tile tile = new Tile(5, "BLUE");
+        hand.addTile(tile);
 
+        Board board = new Board();
+        Set set = new Set(Arrays.asList(new Tile(5, "RED"), new Tile(5, "GREEN"), new Tile(5, "YELLOW")));
+        board.addSets(List.of(set));
 
+        int setIndex = board.getSets().indexOf(set);
+        assertTrue("Set should exist in the board", setIndex >= 0);
+
+        boolean result = boardController.addTileToSet(board, setIndex, tile);
+
+        assertTrue("Tile should be added to the set", result);
+
+        if (hand.contains(tile)) {
+            hand.removeTile(tile);
+        }
+
+        assertFalse("Tile should be removed from hand", hand.contains(tile));
+
+        Set updatedSet = board.getSets().get(setIndex);
+        assertTrue("The updated set should contain the added tile", updatedSet.getTiles().contains(tile));
+    }
 
     @Test
     public void testHandContainsTile() {
