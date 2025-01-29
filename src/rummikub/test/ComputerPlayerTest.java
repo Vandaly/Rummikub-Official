@@ -28,30 +28,28 @@ public class ComputerPlayerTest {
         computerPlayer = new ComputerPlayer("Test Player", new BoardController(mockBoard), mockPlayerController);
     }
 
-//    @Test
-//    public void testPlayInitialMeld_validSet() {
-//        Hand hand = computerPlayer.getHand();
-//        hand.addTile(new Tile(1, "RED"));
-//        hand.addTile(new Tile(2, "RED"));
-//        hand.addTile(new Tile(3, "RED"));
-//
-//        Board board = new Board();
-//
-//        int sum = hand.tileCount();
-//
-//        assertTrue("Initial meld sum should be >= 30", sum >= 30);
-//
-//        boolean result = computerPlayer.playInitialMeld(board);
-//
-//        assertTrue(result);
-//
-//        assertFalse(hand.contains(new Tile(1, "RED")));
-//        assertFalse(hand.contains(new Tile(2, "RED")));
-//        assertFalse(hand.contains(new Tile(3, "RED")));
-//
-//        Set expectedSet = new Set(Arrays.asList(new Tile(1, "RED"), new Tile(2, "RED"), new Tile(3, "RED")));
-//        assertTrue(board.getSets().contains(expectedSet));
-//    }
+    @Test
+    public void testPlayInitialMeld_validSet() {
+        Hand hand = computerPlayer.getHand();
+        hand.addTile(new Tile(10, "RED"));
+        hand.addTile(new Tile(11, "RED"));
+        hand.addTile(new Tile(12, "RED"));
+
+        Board board = new Board();
+        boolean result = computerPlayer.playInitialMeld(board);
+
+        assertTrue("Computer should play initial meld", result);
+
+        assertFalse(hand.contains(new Tile(10, "RED")));
+        assertFalse(hand.contains(new Tile(11, "RED")));
+        assertFalse(hand.contains(new Tile(12, "RED")));
+
+        boolean containsSet = board.getSets().stream()
+                .anyMatch(set -> set.getTiles().containsAll(Arrays.asList(
+                        new Tile(10, "RED"), new Tile(11, "RED"), new Tile(12, "RED")
+                )));
+        assertTrue("Board should contain the played set", containsSet);
+    }
 
 //    @Test
 //    public void testAddTileToSet() {
@@ -61,14 +59,17 @@ public class ComputerPlayerTest {
 //
 //        Board board = new Board();
 //        Set set = new Set(Arrays.asList(new Tile(1, "RED"), new Tile(2, "RED"), new Tile(3, "RED")));
-//        board.addNewSet(Arrays.asList(set), computerPlayer);
+//        board.addSets(List.of(set));  // Properly adding the set to the board
 //
-//        boolean result = boardController.addTileToSet(board, 0, tile);
+//        boolean result = boardController.addTileToSet(board, board.getSets().indexOf(set), tile);
 //
-//        assertTrue(result);
+//        assertTrue("Tile should be successfully added to the set", result);
+//        assertFalse("Tile should be removed from hand", hand.contains(tile));
 //
-//        assertFalse(hand.contains(tile));
+//        assertTrue("The set should now contain the added tile", set.getTiles().contains(tile));
 //    }
+
+
 
     @Test
     public void testValidateBoard() {
@@ -84,14 +85,17 @@ public class ComputerPlayerTest {
 //
 //        Board board = new Board();
 //        Set set = new Set(Arrays.asList(new Tile(5, "RED"), new Tile(5, "GREEN"), new Tile(5, "YELLOW")));
-//        board.addNewSet(Arrays.asList(set), computerPlayer);
+//        board.addSets(List.of(set));
 //
-//        boolean result = boardController.addTileToSet(board, 0, tile);
+//        int setIndex = board.getSets().indexOf(set);
+//        boolean result = boardController.addTileToSet(board, setIndex, tile);
 //
-//        assertTrue(result);
+//        assertTrue("Tile should be added to the set", result);
+//        assertFalse("Tile should be removed from hand", hand.contains(tile));
 //
-//        assertFalse(hand.contains(tile));
+//        assertTrue("The set should now contain the added tile", set.getTiles().contains(tile));
 //    }
+
 
 
     @Test
