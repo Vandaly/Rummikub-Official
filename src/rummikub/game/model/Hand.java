@@ -43,7 +43,7 @@ public class Hand implements Iterable<Tile> {
      * @return A new list containing the tiles in the hand.
      */
     public List<Tile> getTiles() {
-        return new ArrayList<>(tiles);
+        return tiles;
     }
 
     /**

@@ -27,7 +27,7 @@ public class Tile {
      */
     public Tile() {
         this.number = -1;
-        this.color = null;
+        this.color = "";
     }
 
     /**
@@ -73,7 +73,10 @@ public class Tile {
      */
     public String toProtocolFormat() {
         String code;
-        String color = getColor() == null ? "j":getColor();
+        if(this instanceof Joker){
+            return "J";
+        }
+        String color = getColor();
         switch (color) {
             case "RED":
                 code = "R";

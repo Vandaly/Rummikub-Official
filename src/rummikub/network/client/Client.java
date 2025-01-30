@@ -30,7 +30,7 @@ public class Client implements ClientProtocol,Runnable {
 //        System.out.println("At what port do you want to connect?");
 //        int port = Integer.parseInt(scanner.nextLine());
 //        Client client = new Client(serverIP,port,name,isComputer);
-        Client client = new Client("localhost",8888,"Yousef",true);
+        Client client = new Client("localhost",8888,"Jack",true);
         new Thread(client).start();
     }
 
@@ -69,6 +69,9 @@ public class Client implements ClientProtocol,Runnable {
         }});
         userInputThread.start();
         try {
+            if(isComputerPlayer){
+                doReady();
+            }
             String message;
             while ((message = in.readLine()) != null) {
                 System.out.println("Server response "+message);

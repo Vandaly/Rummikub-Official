@@ -4,92 +4,131 @@ import rummikub.game.controller.PlayerController;
 import rummikub.game.controller.BoardController;
 import rummikub.network.Protocol;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
-/**
- * Represents a computer-controlled player in the game of Rummikub.
- * This class extends {Player} and implements automated decision-making for moves.
- */
 public class ComputerPlayer extends Player {
     private BoardController boardController;
     private PlayerController playerController;
     private Board board;
-
-    /**
-     * Constructs a computer player with the given name and game controllers.
-     *
-     * @param name            The name of the computer player.
-     * @param boardController The board controller for managing board actions.
-     * @param playerController The player controller for managing player actions.
-     */
     public ComputerPlayer(String name, BoardController boardController, PlayerController playerController) {
         super(name);
         this.boardController = boardController;
         this.playerController = playerController;
     }
-
-    /**
-     * Constructs a computer player with the given name and initializes an empty board.
-     *
-     * @param name The name of the computer player.
-     */
     public ComputerPlayer(String name){
         super(name);
         this.board = new Board();
     }
-
-    /**
-     * Updates the computer player's hand based on a given string representation.
-     *
-     * @param handData A string representation of the hand data.
-     */
     public void updateHand(String handData){
-        this.hand.getTiles().clear();
+        super.hand.getTiles().clear();
         handData = handData.replace("[","").replace("]","");
         if(handData.isEmpty()) return;
         String[] tilesString = handData.split(Protocol.LIST_SEPARATOR);
         for(String tileString:tilesString){
-            this.hand.addTile(parseTile(tileString));
+            super.hand.addTile(parseTile(tileString));
         }
     }
-
-    /**
-     * Updates the board based on a given string representation.
-     *
-     * @param boardData A string representation of the board data.
-     */
-    public void updateBoard(String boardData){
+    public void updateBoard(String boardData) {
         this.board.getSets().clear();
         if (boardData.equals("[]")) return;
         boardData = boardData.substring(1, boardData.length() - 1);
-        String[] setStrings = boardData.split("\\],\\[");
-        for (String setString : setStrings) {
+        String[] setsString = boardData.split("\\],\\[");
+        for (String setString : setsString) {
             List<Tile> tiles = new ArrayList<>();
             String[] tileStrings = setString.split(",");
             for (String tileString : tileStrings) {
                 tiles.add(parseTile(tileString));
             }
-            this.board.addSets(List.of(new Set(tiles)));
+            Set set = new Set(tiles);
+            set.assignJokerPlaceHolders();
+            this.board.getSets().add(set);
         }
-
+    }
+    public String makeAutomatedMove(){
+        String moves;
+        if(!this.hasPlayedInitialMeld()) {
+            moves = playInitialMeld();
+            if (moves != null) {
+                return moves;
+            }
+            return "[]";
+        }
+        moves = playSetsFromHand();
+        if(moves != null){
+            return moves;
+        }
+        moves = playTilesToBoardSets();
+        if(moves != null){
+            return moves;
+        }
+        return "[]";
     }
 
-    /**
-     * Generates an automated move for the computer player.
-     *
-     * @return A string representation of the move.
-     */
-    public String makeAutomatedMove(){
+    public Board getBoard(){return this.board;}
+    public String playInitialMeld() {
+        List<Tile> hand = super.getHand().getTiles();
+        for (int i = 0; i < hand.size(); i++) {
+            for (int j = i + 1; j < hand.size(); j++) {
+                for (int k = j + 1; k < hand.size(); k++) {
+                    List<Tile> potentialSet = List.of(hand.get(i), hand.get(j), hand.get(k));
+                    Set newSet = new Set(potentialSet);
+                    if (newSet.isValid() && calculateSetPoints(newSet) >= 30) {
+                        this.setPlayedInitialMeld(true);
+                        int setIndex = this.board.getSets().size();
+                        return toProtocolFormatPlace(newSet, setIndex);
+                    }
+                }
+            }
+        }
         return null;
     }
 
-    /**
-     * Parses a tile from a string representation.
-     *
-     * @param tileData The string representation of the tile.
-     * @return The corresponding {Tile} object.
-     */
+    private String playSetsFromHand(){
+        List<Tile> hand = super.hand.getTiles();
+        for (int i = 0; i < hand.size(); i++) {
+            for (int j = i + 1; j < hand.size(); j++) {
+                for (int k = j + 1; k < hand.size(); k++) {
+                    List<Tile> potentialSet = List.of(hand.get(i), hand.get(j), hand.get(k));
+                    Set newSet = new Set(potentialSet);
+                    if (newSet.isValid()) {
+                        int setIndex = this.board.getSets().size();
+                        return toProtocolFormatPlace(newSet,setIndex);
+                    }
+                }
+            }
+        }
+        return null;
+    }
+    private String playTilesToBoardSets() {
+        if(!this.hasPlayedInitialMeld()){
+            return null;
+        }
+        for (Tile tile : this.hand.getTiles()) {
+            for (int setIndex = 0; setIndex < board.getSets().size(); setIndex++) {
+                Set set = board.getSets().get(setIndex);
+                if (set.canAddTile(tile)) {
+                    int indexInTileSet =set.getTiles().size();
+                    Set tempSet = new Set(set.getTiles());
+                    tempSet.getTiles().add(tile);
+                    if(!tempSet.isValid()) indexInTileSet = 0;
+                    this.hand.getTiles().remove(tile);
+                    return "["+Protocol.ACTION_PLACE+","+tile.toProtocolFormat() +","+setIndex+","+indexInTileSet+"]";
+                }
+            }
+        }
+        return null;
+    }
+    private String toProtocolFormatPlace(Set set, int setIndex){
+        StringBuilder move = new StringBuilder();
+        int tileIndex = 0;
+        for(Tile tile:set.getTiles()){
+            if(move.length() > 0){
+                move.append(",");
+            }
+            move.append("[P,").append(tile.toProtocolFormat()).append(",").append(setIndex).append(",").append(tileIndex++).append("]");
+        }
+        return  move.toString();
+    }
     private Tile parseTile(String tileData){
         if (tileData.equals("J")) {
             return new Joker(); // Joker tile
@@ -107,13 +146,6 @@ public class ComputerPlayer extends Player {
         return new Tile(number,color);
     }
 
-    /**
-     * Handles the computer player's turn, making decisions based on the game state.
-     *
-     * @param board           The current game board.
-     * @param deck            The deck of tiles.
-     * @param playerController The player controller to manage actions.
-     */
     public void takeTurn(Board board, Deck deck, PlayerController playerController) {
         if (!this.hasPlayedInitialMeld()) {
             if (playInitialMeld(board)) {
@@ -130,14 +162,9 @@ public class ComputerPlayer extends Player {
         playerController.drawTile(this, deck);
     }
 
-    /**
-     * Attempts to play an initial meld by forming a valid set with a total of 30 or more points.
-     *
-     * @param board The game board.
-     * @return true if a valid initial meld was played, false otherwise.
-     */
     public boolean playInitialMeld(Board board) {
         List<Tile> hand = new ArrayList<>(this.getHand().getTiles());
+        HashSet<Set> visitedSets = new HashSet<>();
         for (int i = 0; i < hand.size(); i++) {
             for (int j = i + 1; j < hand.size(); j++) {
                 for (int k = j + 1; k < hand.size(); k++) {
@@ -145,9 +172,9 @@ public class ComputerPlayer extends Player {
                     Set newSet = new Set(potentialSet);
                     if (newSet.isValid() && calculateSetPoints(newSet) >= 30) {
                         board.addSets(List.of(newSet));
-                        playerController.removeTilesFromHand(this, potentialSet);
-                        this.setPlayedInitialMeld(true);
-                        return true;
+                            playerController.removeTilesFromHand(this, potentialSet);
+                            this.setPlayedInitialMeld(true);
+                            return true;
                     }
                 }
             }
@@ -155,12 +182,6 @@ public class ComputerPlayer extends Player {
         return false;
     }
 
-    /**
-     * Attempts to play valid sets from the computer player's hand onto the board.
-     *
-     * @param board The game board.
-     * @return true if at least one valid set was played, false otherwise.
-     */
     public boolean playSetsFromHand(Board board) {
         List<Tile> hand = new ArrayList<>(this.getHand().getTiles());
         System.out.println("Starting to play sets from hand. Total tiles: " + hand.size());
@@ -201,12 +222,7 @@ public class ComputerPlayer extends Player {
         return foundValidSet;
     }
 
-    /**
-     * Attempts to add tiles from the computer player's hand to existing sets on the board.
-     *
-     * @param board The game board.
-     * @return true if a tile was successfully added, false otherwise.
-     */
+
     public boolean playTilesToBoardSets(Board board) {
         for (Tile tile : new ArrayList<>(this.getHand().getTiles())) {
             for (Set set : board.getSets()) {
@@ -224,12 +240,7 @@ public class ComputerPlayer extends Player {
         return false;
     }
 
-    /**
-     * Calculates the total points of a given set.
-     *
-     * @param set The set to evaluate.
-     * @return The total sum of the tile numbers in the set.
-     */
+
     public int calculateSetPoints(Set set) {
         return set.getTiles().stream().mapToInt(tile -> {
             if (tile instanceof Joker) {
@@ -245,14 +256,6 @@ public class ComputerPlayer extends Player {
     }
 
 
-    /**
-     * Overrides the {playSet} method.
-     * Currently returns false as computer players do not play sets manually.
-     *
-     * @param set   The set to be played.
-     * @param board The game board.
-     * @return false, as this method is not used for computer players.
-     */
     @Override
     public boolean playSet(Set set, Board board) {
         return false;
