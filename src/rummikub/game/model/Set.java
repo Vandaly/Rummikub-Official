@@ -19,6 +19,7 @@ public class Set {
     }
 
     public boolean isValid() {
+        System.out.println("The tiles being tested are: "+tiles);
         if (tiles.size() < 3) {
             System.out.println("Set is invalid: Less than 3 tiles.");
             return false;

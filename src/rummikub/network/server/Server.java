@@ -211,9 +211,7 @@ public class Server implements ServerProtocol,Runnable{
     public void handleMoves(String moveList, ClientHandler clientHandler) {
         System.out.println("Received moveList: " + moveList);
         Player player = clientHandler.getPlayer();
-//        String[] moves = moveList.split("\\],\\[");
-        String trimmedMoveList = moveList.replaceAll("^\\[|\\]$", "");
-        String[] moves = trimmedMoveList.split("\\],\\[");
+        String[] moves = moveList.equals("[]") ? new String[] {"[]"}:moveList.substring(1,moveList.length()-1).split("\\],\\[");
         System.out.println(moves.toString());
         if(!validMovesFormat(moves)){
             doInvalid(Protocol.INVALID_UNKNOWN_COMMAND,clientHandler);
@@ -223,6 +221,9 @@ public class Server implements ServerProtocol,Runnable{
         if(response.equals("1")){
             doHand(clientHandler);
             doBoard(gameManager.getBoard().toProtocolFormat(),player.getName(),moveList);
+            System.out.println(player.getName()+" successfully placed the tiles");
+            System.out.println(gameManager.getBoard().getSets().toString());
+            System.out.println(gameManager.getBoard().toProtocolFormat());
             advanceTurn();
         } else {
             System.out.println(gameManager.getBoard().toProtocolFormat());
@@ -344,8 +345,9 @@ public class Server implements ServerProtocol,Runnable{
         List<Player> players = clients.stream()
                 .map(ClientHandler::getPlayer)
                 .collect(Collectors.toList());
-        gameManager =  new GameManager(new Game(players), new Board(),new Deck(),players);
-        gameManager.getGame().setupGame();
+        Game game = new Game(players);
+        game.setupGame();
+        gameManager =  new GameManager(game, new Board(),new Deck(),players);
         readyPlayers.clear();
         readyCount.set(0);
         gameStarted = true;
@@ -379,6 +381,7 @@ public void doHand(ClientHandler clientHandler) {
     @Override
     public synchronized void doTurn(String playerName) {
         System.out.println("Current turn for: " + playerName);
+
         for (ClientHandler clientHandler : clients) {
             System.out.println("Sending TURN message to: " + clientHandler.getClientName());
             clientHandler.sendResponse(Protocol.SERVER_TURN + Protocol.COMMAND_SEPARATOR + playerName);
