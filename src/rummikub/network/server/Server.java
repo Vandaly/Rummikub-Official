@@ -178,7 +178,7 @@ public class Server implements ServerProtocol,Runnable{
             } else {
                 System.out.println(clientName + " is already marked as ready.");
             }
-            if (readyCount.incrementAndGet() == clients.size()) {
+            if (readyCount.incrementAndGet() == clients.size() && clients.size() >= 2) {
                 System.out.println("All clients are ready. Starting game...");
                 doStart();
             } else {

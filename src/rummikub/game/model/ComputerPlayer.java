@@ -29,23 +29,106 @@ public class ComputerPlayer extends Player {
             this.hand.addTile(parseTile(tileString));
         }
     }
-    public void updateBoard(String boardData){
+    public void updateBoard(String boardData) {
         this.board.getSets().clear();
         if (boardData.equals("[]")) return;
         boardData = boardData.substring(1, boardData.length() - 1);
-        String[] setStrings = boardData.split("\\],\\[");
-        for (String setString : setStrings) {
+        String[] setsString = boardData.split("\\],\\[");
+        for (String setString : setsString) {
             List<Tile> tiles = new ArrayList<>();
             String[] tileStrings = setString.split(",");
             for (String tileString : tileStrings) {
                 tiles.add(parseTile(tileString));
             }
-            this.board.addSets(List.of(new Set(tiles)));
+            Set set = new Set(tiles);
+            set.assignJokerPlaceHolders();
+            this.board.getSets().add(set);
         }
 
     }
     public String makeAutomatedMove(){
+        String moves;
+        if(!this.hasPlayedInitialMeld()) {
+            moves = playInitialMeld();
+            if (moves != null) {
+                return moves;
+            }
+            return "[]";
+        }
+        moves = playSetsFromHand();
+        if(moves != null){
+            return moves;
+        }
+        moves = playTilesToBoardSets();
+        if(moves != null){
+            return moves;
+        }
+        return "[]";
+    }
+
+    public Board getBoard(){return this.board;}
+    public String playInitialMeld() {
+        List<Tile> hand = this.getHand().getTiles();
+        for (int i = 0; i < hand.size(); i++) {
+            for (int j = i + 1; j < hand.size(); j++) {
+                for (int k = j + 1; k < hand.size(); k++) {
+                    List<Tile> potentialSet = List.of(hand.get(i), hand.get(j), hand.get(k));
+                    Set newSet = new Set(potentialSet);
+                    if (newSet.isValid() && calculateSetPoints(newSet) >= 30) {
+                        this.setPlayedInitialMeld(true);
+                        int setIndex = this.board.getSets().size();
+                        return toProtocolFormatPlace(newSet,setIndex);
+                    }
+                }
+            }
+        }
         return null;
+    }
+    private String playSetsFromHand(){
+        List<Tile> hand = this.hand.getTiles();
+        for (int i = 0; i < hand.size(); i++) {
+            for (int j = i + 1; j < hand.size(); j++) {
+                for (int k = j + 1; k < hand.size(); k++) {
+                    List<Tile> potentialSet = List.of(hand.get(i), hand.get(j), hand.get(k));
+                    Set newSet = new Set(potentialSet);
+                    if (newSet.isValid()) {
+                        int setIndex = this.board.getSets().size();
+                        return toProtocolFormatPlace(newSet,setIndex);
+                    }
+                }
+            }
+        }
+        return null;
+    }
+    private String playTilesToBoardSets() {
+        if(!this.hasPlayedInitialMeld()){
+            return null;
+        }
+        for (Tile tile : this.hand.getTiles()) {
+            for (int setIndex = 0; setIndex < board.getSets().size(); setIndex++) {
+                Set set = board.getSets().get(setIndex);
+                if (set.canAddTile(tile)) {
+                    int indexInTileSet =set.getTiles().size();
+                    Set tempSet = new Set(set.getTiles());
+                    tempSet.getTiles().add(tile);
+                    if(!tempSet.isValid()) indexInTileSet = 0;
+                    this.hand.getTiles().remove(tile);
+                    return "["+Protocol.ACTION_PLACE+","+tile.toProtocolFormat() +","+setIndex+","+indexInTileSet+"]";
+                }
+            }
+        }
+        return null;
+    }
+    private String toProtocolFormatPlace(Set set, int setIndex){
+        StringBuilder move = new StringBuilder();
+        int tileIndex = 0;
+        for(Tile tile:set.getTiles()){
+            if(move.length() > 0){
+                move.append(",");
+            }
+            move.append("[P,").append(tile.toProtocolFormat()).append(",").append(setIndex).append(",").append(tileIndex++).append("]");
+        }
+        return  move.toString();
     }
     private Tile parseTile(String tileData){
         if (tileData.equals("J")) {
