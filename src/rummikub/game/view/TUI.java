@@ -9,7 +9,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
+/**
+ * A Text-Based User Interface (TUI) for playing Rummikub.
+ * This class handles user interaction, game setup, and game progression.
+ */
 public class TUI {
+
+    /**
+     * The main entry point for the Rummikub game.
+     * It initializes the game, gathers player input, and manages the game loop.
+     *
+     * @param args Command-line arguments (not used).
+     */
    public static void main(String[] args) {
     Scanner scanner = new Scanner(System.in);
     List<Player> players = new ArrayList<>();
@@ -21,6 +32,7 @@ public class TUI {
     System.out.print("Enter the number of players: ");
     int numberOfPlayers = Integer.parseInt(scanner.nextLine().trim());
 
+    // Collect player information and initialize players
     for (int i = 1; i <= numberOfPlayers; i++) {
         System.out.print("Enter the name of player " + i + " (type 'c' for a bot): ");
         String playerName = scanner.nextLine().trim();
@@ -37,6 +49,7 @@ public class TUI {
         }
     }
 
+    // Initialize game components
     Game game = new Game(players);
     game.setupGame();
 
@@ -45,6 +58,7 @@ public class TUI {
     System.out.println("Game setup complete! Each player has been dealt 14 tiles.");
     System.out.println("Game started!");
 
+    // Game loop
     while (!game.isGameOver()) {
         gameManager.nextTurn();
 
@@ -53,8 +67,9 @@ public class TUI {
         }
     }
 
+    // End the game
     game.endGame();
     scanner.close();
-}
+    }
 
 }

@@ -121,4 +121,5 @@ public class ComputerPlayerTest {
 
         assertEquals(2, hand.size());
     }
+
 }
