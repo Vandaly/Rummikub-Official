@@ -67,6 +67,7 @@ public class ComputerPlayer extends Player {
     public Board getBoard(){return this.board;}
     public String playInitialMeld() {
         List<Tile> hand = super.getHand().getTiles();
+        hand.sort(Comparator.comparing(Tile::getColor).thenComparing(Tile::getNumber));
         for (int i = 0; i < hand.size(); i++) {
             for (int j = i + 1; j < hand.size(); j++) {
                 for (int k = j + 1; k < hand.size(); k++) {
@@ -85,6 +86,7 @@ public class ComputerPlayer extends Player {
 
     private String playSetsFromHand(){
         List<Tile> hand = super.hand.getTiles();
+        hand.sort(Comparator.comparing(Tile::getColor).thenComparing(Tile::getNumber));
         for (int i = 0; i < hand.size(); i++) {
             for (int j = i + 1; j < hand.size(); j++) {
                 for (int k = j + 1; k < hand.size(); k++) {
