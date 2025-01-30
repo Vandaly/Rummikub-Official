@@ -8,10 +8,24 @@ import rummikub.game.model.Tile;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Controller class for managing player actions in the Rummikub game.
+ */
 public class PlayerController {
 
+    /**
+     * Default constructor for PlayerController.
+     */
     public PlayerController() {
     }
+
+    /**
+     * Removes specified tiles from the player's hand.
+     *
+     * @param player       The player whose hand is being modified.
+     * @param tilesToRemove The list of tiles to remove from the player's hand.
+     * @return true if all specified tiles were successfully removed, false otherwise.
+     */
     public boolean removeTilesFromHand(Player player, List<Tile> tilesToRemove) {
         List<Tile> updatedHand = new ArrayList<>(player.getHand().getTiles());
         for (Tile tile : tilesToRemove) {
@@ -26,7 +40,12 @@ public class PlayerController {
         return true;
     }
 
-
+    /**
+     * Draws a tile from the deck and adds it to the player's hand.
+     *
+     * @param player The player who is drawing a tile.
+     * @param deck   The deck from which the tile is drawn.
+     */
     public void drawTile(Player player, Deck deck) {
         Tile drawnTile = deck.drawTile();
         if (drawnTile != null) {
@@ -38,7 +57,12 @@ public class PlayerController {
         }
     }
 
-
+    /**
+     * Creates a deep copy of a given list of tiles representing a player's hand.
+     *
+     * @param originalHand The original list of tiles to copy.
+     * @return A deep copy of the original hand.
+     */
     public List<Tile> deepCopyHand(List<Tile> originalHand) {
         List<Tile> copiedHand = new ArrayList<>();
         for (Tile tile : originalHand) {
@@ -57,6 +81,4 @@ public class PlayerController {
         }
         return copiedHand;
     }
-
-
 }

@@ -3,12 +3,13 @@ package rummikub.game.controller;
 import rummikub.game.model.*;
 import rummikub.game.model.Set;
 import rummikub.network.Protocol;
-import rummikub.network.server.Server;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-
+/**
+ * Manages the game flow, including player turns, board state, and move execution.
+ */
 public class GameManager {
     private Board board;
     private Deck deck;
@@ -19,14 +20,33 @@ public class GameManager {
     private Game game;
     private BoardController boardController;
     private PlayerController playerController;
+
+    /**
+     * Retrieves the list of players in the game.
+     *
+     * @return the list of players.
+     */
     public List<Player> getPlayers() {
         return players;
     }
 
+    /**
+     * Retrieves the player controller.
+     *
+     * @return the player controller instance.
+     */
     public PlayerController getPlayerController() {
         return playerController;
     }
 
+    /**
+     * Constructs a GameManager instance.
+     *
+     * @param game    the game instance
+     * @param board   the board instance
+     * @param deck    the deck instance
+     * @param players the list of players
+     */
     public GameManager(Game game, Board board, Deck deck, List<Player> players) {
         this.board = board;
         this.game = game;
@@ -38,21 +58,29 @@ public class GameManager {
         this.playerController = new PlayerController();
     }
 
+    /**
+     * Retrieves the game instance.
+     *
+     * @return the game instance.
+     */
     public Game getGame(){
         return this.game;
     }
+
+    /**
+     * Retrieves the board instance.
+     *
+     * @return the board instance.
+     */
     public Board getBoard(){
         return this.board;
     }
 
-
-
-
-
-
     // Set: 1 2  3 /  3 4 5     123  345
     // place RED 3 in set 1
-
+    /**
+     * Advances to the next player's turn.
+     */
     public void nextTurn() {
         Player currentPlayer = players.get(currentPlayerIndex);
         System.out.println("It's " + currentPlayer.getName() + "'s turn. You have 30 seconds!");
@@ -161,6 +189,13 @@ public class GameManager {
 
     }
 
+    /**
+     * Handles adding a tile to a set.
+     *
+     * @param input         the input command
+     * @param currentPlayer the player performing the action
+     * @return true if successful, false otherwise.
+     */
     private boolean handleAddToSet(String input, Player currentPlayer) {
         try {
             String[] parts = input.split(" ", 5);
@@ -184,17 +219,32 @@ public class GameManager {
         }
     }
 
+    /**
+     * Checks if it's the given player's turn.
+     *
+     * @param player the player to check
+     * @return true if it's the player's turn, false otherwise.
+     */
     public boolean isPlayerTurn(Player player) {
         System.out.println("Current player: " + players.get(currentPlayerIndex).getName());
         System.out.println("Checking turn for player: " + player.getName());
         return players.get(currentPlayerIndex).equals(player);
     }
+
+    /**
+     * Sets the game instance.
+     *
+     * @param game the game instance
+     */
     public void setGame(Game game) {
         this.game = game;
     }
 
-
-
+    /**
+     * Adds a player to the game.
+     *
+     * @param player the player to add
+     */
     public synchronized void addPlayer(Player player) {
         if (!players.contains(player)) {
             players.add(player);
@@ -202,12 +252,20 @@ public class GameManager {
         }
     }
 
-
+    /**
+     * Moves to the next player in the turn order.
+     */
     public void moveToNextPlayer() {
         currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
         System.out.println("Turn advanced. Current player index: " + currentPlayerIndex + ", Player: " + players.get(currentPlayerIndex).getName());
     }
 
+    /**
+     * Parses a string input into a list of sets of tiles.
+     *
+     * @param input the input string
+     * @return a list of sets containing tiles
+     */
     private List<Set> parseTiles(String input) {
         List<Set> sets = new ArrayList<>();
         if (input == null || input.isBlank()) {
@@ -235,6 +293,14 @@ public class GameManager {
         }
         return sets;
     }
+
+    /**
+     * Executes a series of moves for a player.
+     *
+     * @param moveList the list of moves
+     * @param player   the player making the moves
+     * @return a protocol status string
+     */
     public String executeMoves(String[] moveList,Player player){
         String success = "1";
         if(!isPlayerTurn(player)){
@@ -301,10 +367,25 @@ public class GameManager {
         player.setPlayedInitialMeld(true);
         return success;
     }
+
+    /**
+     * Reverts the board and player state to the original state.
+     *
+     * @param originalBoard the original board state
+     * @param player        the player instance
+     * @param originalHand  the original hand of the player
+     */
     private void revertState(List<Set> originalBoard,Player player,List<Tile> originalHand){
         boardController.revertState(this.board,originalBoard);
         player.getHand().setTiles(originalHand);
     }
+
+    /**
+     * Parses a tile from a string representation.
+     *
+     * @param tileData the string representation of the tile
+     * @return the parsed tile instance
+     */
     private Tile parseTile(String tileData){
         if(tileData.equals("J")){
             return new Joker();

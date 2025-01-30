@@ -1,22 +1,40 @@
 package rummikub.game.model;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Represents the game board, which consists of multiple sets of tiles.
+ */
 public class Board {
     private List<Set> sets;
 
+    /**
+     * Constructs a new Board with an empty list of sets.
+     */
     public Board() {
         this.sets = new ArrayList<>();
     }
 
+    /**
+     * Gets the current sets on the board.
+     *
+     * @return a list of sets on the board.
+     */
     public List<Set> getSets() {
         return sets;
     }
-    public boolean isValidInitialMeld(List<Set> sets){
+
+    /**
+     * Checks if the initial meld is valid by ensuring all sets are valid
+     * and the sum of tile values in the sets is at least 30.
+     *
+     * @param sets the sets to validate as an initial meld.
+     * @return true if the initial meld is valid, false otherwise.
+     */
+    public boolean isValidInitialMeld(List<Set> sets) {
         int sum = 0;
         boolean validMelds = sets.stream().allMatch(Set::isValid);
         for(Set set:sets){
@@ -31,14 +49,29 @@ public class Board {
         return validMelds;
     }
 
+    /**
+     * Sets the sets on the board.
+     *
+     * @param sets the list of sets to place on the board.
+     */
     public void setSets(List<Set> sets) {
         this.sets = new ArrayList<>(sets);
     }
 
+    /**
+     * Checks if all sets on the board are valid.
+     *
+     * @return true if all sets are valid, false otherwise.
+     */
     public boolean isValid() {
         return sets.stream().allMatch(Set::isValid);
     }
 
+    /**
+     * Adds a list of new sets to the board. If the set is a run, it will be sorted.
+     *
+     * @param newSets the sets to be added.
+     */
     public void addSets(List<Set> newSets) {
         for (Set set : newSets) {
             if (set.isRun(set.getTiles())) {
@@ -47,6 +80,15 @@ public class Board {
             sets.add(set);
         }
     }
+
+    /**
+     * Attempts to add new sets to the board. If the player has not played an initial meld,
+     * it checks if the initial meld is valid.
+     *
+     * @param newSets the sets to add.
+     * @param player  the player making the move.
+     * @return true if the sets were successfully added, false otherwise.
+     */
     public boolean addNewSet(List<Set> newSets, Player player) {
         if (!player.hasPlayedInitialMeld()){
             if (!isValidInitialMeld(newSets)){
@@ -62,7 +104,15 @@ public class Board {
         }
         return true;
     }
-    public boolean mergeSets(int firstSetIndex,int secondSetIndex){
+
+    /**
+     * Merges two sets at specified indices if the resulting set is valid.
+     *
+     * @param firstSetIndex  the index of the first set to merge.
+     * @param secondSetIndex the index of the second set to merge.
+     * @return true if the sets were successfully merged, false otherwise.
+     */
+    public boolean mergeSets(int firstSetIndex, int secondSetIndex) {
         List<Tile> rightMergedTiles = new ArrayList<>(sets.get(firstSetIndex).getTiles());
         rightMergedTiles.addAll(sets.get(secondSetIndex).getTiles());
         Set rightMerge = new Set(rightMergedTiles);
@@ -83,14 +133,22 @@ public class Board {
         }
         return false;
     }
-    public String toProtocolFormat(){
+
+    /**
+     * Converts the board into a protocol format string.
+     *
+     * @return a string representation of the board in protocol format.
+     */
+    public String toProtocolFormat() {
         return sets.stream().map(Set::toProtocolFormat).collect(Collectors.joining(","));
     }
-    public void removeSet(Set set){
+
+    /**
+     * Removes a specified set from the board.
+     *
+     * @param set the set to remove.
+     */
+    public void removeSet(Set set) {
         sets.remove(set);
     }
-
-
-
-
 }
