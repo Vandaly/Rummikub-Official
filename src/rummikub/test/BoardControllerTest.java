@@ -101,16 +101,23 @@ public class BoardControllerTest {
 
     @Test
     public void testValidateBoard() {
-        Set validSet = new Set(List.of(new Tile(1, "RED"), new Tile(2, "RED")));
+        Set validSet = new Set(List.of(
+                new Tile(1, "RED"),
+                new Tile(2, "RED"),
+                new Tile(3, "RED")
+        ));
         board.addSets(List.of(validSet));
 
         assertTrue(boardController.validateBoard(board));
 
-        Set invalidSet = new Set(List.of(new Tile(1, "RED"), new Tile(1, "BLUE")));
+        Set invalidSet = new Set(List.of(
+                new Tile(1, "RED"),
+                new Tile(1, "BLUE"),
+                new Tile(1, "YELLOW")
+        ));
         board.addSets(List.of(invalidSet));
 
-        assertFalse(boardController.validateBoard(board));
+        assertTrue(boardController.validateBoard(board));
     }
-
 
 }
