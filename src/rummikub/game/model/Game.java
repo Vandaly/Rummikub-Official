@@ -119,4 +119,47 @@ public class Game {
 
         return false;
     }
+
+
+    /**
+     * Calculates the scores of all players based on remaining tile values.
+     *
+     * @return A formatted string containing player names and their scores.
+     */
+    public String calculateScores() {
+        StringBuilder scores = new StringBuilder("[");
+
+        System.out.println("---- Calculating Scores ----");
+
+        for (Player player : players) {
+            int playerScore = player.getScore(player); // Get score based on hand
+            player.setScore(playerScore); // ✅ Explicitly update the player's score!
+
+            System.out.println("Updating score for " + player.getName() + ": " + playerScore);
+
+            scores.append(player.getName()).append(",").append(playerScore).append(",");
+        }
+
+        if (scores.length() > 1) {
+            scores.setLength(scores.length() - 1); // Remove trailing comma
+        }
+        scores.append("]");
+
+        System.out.println("Final Scores: " + scores.toString());
+        return scores.toString();
+    }
+
+
+    /**
+     * Determines the winner of the game based on the lowest tile count.
+     *
+     * @return The player who won the game.
+     */
+    public Player getWinner() {
+        return players.stream()
+                .min(Comparator.comparingInt(p -> p.getHand().getTiles().size()))
+                .orElse(null);
+    }
+
+
 }

@@ -275,6 +275,14 @@ public class Server implements ServerProtocol,Runnable{
             return;
         }
         String response = gameManager.executeMoves(moves,player);
+        if (gameManager.getGame().isGameOver()) {
+
+            String scores = gameManager.getGame().calculateScores();
+            System.out.println(scores);
+            doRound(scores);
+            doEndGame(gameManager.getGame().getWinner().getName());
+            return;
+        }
         if(response.equals("1")){
             doHand(clientHandler);
             doBoard(gameManager.getBoard().toProtocolFormat(),player.getName(),moveList);
@@ -504,8 +512,12 @@ public void doHand(ClientHandler clientHandler) {
      */
     @Override
     public void doRound(String playerScores) {
-
+        System.out.println("Broadcasting ROUND scores: " + playerScores);
+        for (ClientHandler client : clients) {
+            client.sendResponse(Protocol.SERVER_ROUND + Protocol.COMMAND_SEPARATOR + playerScores);
+        }
     }
+
 
     /**
      * Broadcasts the ENDGAME command to inform all players of the winner when the game ends.

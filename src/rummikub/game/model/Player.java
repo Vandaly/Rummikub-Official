@@ -49,18 +49,50 @@ public abstract class Player {
      *
      * @return The player's score.
      */
-    public int getScore() {
+    /**
+     * Calculates the player's score based on the remaining tiles in their hand.
+     * The score is the sum of all tile values left in the player's hand.
+     *
+     * @return The total score based on tile values.
+     */
+    public int getScore(Player player) {
+        int score = 0;
+        System.out.println("Calculating score for player: " + this.getName()); // Debugging output
+
+
+        System.out.println("DEBUG: " + this.getName() + "'s hand contains: " + getHand().getTiles());
+
+        if (getHand().getTiles().isEmpty()) {
+            System.out.println(this.getName() + "'s hand is EMPTY!");
+            return 0;
+        }
+
+        for (Tile tile : getHand().getTiles()) {
+            System.out.println("Tile: " + tile + ", Value: " + tile.getNumber());  // Debugging output
+            if (tile instanceof Joker) {
+                score += 30;
+            } else {
+                score += tile.getNumber();
+            }
+        }
+
+        System.out.println("Final score for " + this.getName() + ": " + score);
         return score;
     }
+
+
 
     /**
      * Sets the player's score.
      *
      * @param score The new score.
      */
+
     public void setScore(int score) {
+        System.out.println("Setting score for " + this.getName() + " to: " + score);
         this.score = score;
     }
+
 
     /**
      * Checks if the player has played their initial meld.
