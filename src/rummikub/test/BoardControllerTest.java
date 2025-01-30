@@ -10,16 +10,28 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Unit tests for the {BoardController} class.
+ * These tests ensure the correct functionality of board operations such as adding tiles,
+ * merging sets, splitting sets, and validating the board.
+ */
 public class BoardControllerTest {
     private BoardController boardController;
     private Board board;
 
+    /**
+     * Sets up a new {Board} and {BoardController} before each test.
+     */
     @BeforeEach
     public void setUp() {
         board = new Board();
         boardController = new BoardController(board);
     }
 
+    /**
+     * Tests the deep copy functionality of board sets.
+     * Ensures that the copied sets are separate objects from the original.
+     */
     @Test
     public void testDeepCopyBoardSets() {
         Set set1 = new Set(List.of(new Tile(1, "RED"), new Tile(2, "RED")));
@@ -33,6 +45,10 @@ public class BoardControllerTest {
         assertEquals(originalSets.get(0).getTiles(), copiedSets.get(0).getTiles());
     }
 
+    /**
+     * Tests adding a valid tile to an existing set on the board.
+     * The tile should be successfully added.
+     */
     @Test
     public void testCorrectAddTileToSet() {
         Set set = new Set(List.of(new Tile(1, "RED"), new Tile(2, "RED")));
@@ -46,6 +62,10 @@ public class BoardControllerTest {
         assertEquals(3, board.getSets().get(0).getTiles().size());
     }
 
+    /**
+     * Tests adding an invalid tile to an existing set on the board.
+     * The tile should not be added as it does not conform to the set's rules.
+     */
     @Test
     public void testWrongAddTileToSet() {
         Set set = new Set(List.of(new Tile(1, "RED"), new Tile(2, "RED")));
@@ -59,6 +79,10 @@ public class BoardControllerTest {
         assertEquals(2, board.getSets().get(0).getTiles().size());
     }
 
+    /**
+     * Tests the splitting of a set when a tile is removed.
+     * Ensures that the board updates correctly.
+     */
     @Test
     public void testSplitUpdate() {
         Tile tile1 = new Tile(1, "RED");
@@ -73,7 +97,10 @@ public class BoardControllerTest {
         assertEquals(2, board.getSets().size());
     }
 
-
+    /**
+     * Tests merging two compatible sets on the board.
+     * The merge should be successful, and the sets should combine into one.
+     */
     @Test
     public void testCorrectMergeSets() {
         Set set1 = new Set(List.of(new Tile(1, "RED"), new Tile(2, "RED")));
@@ -87,6 +114,10 @@ public class BoardControllerTest {
         assertEquals(3, board.getSets().get(0).getTiles().size());
     }
 
+    /**
+     * Tests merging two incompatible sets on the board.
+     * The merge should fail, and the sets should remain separate.
+     */
     @Test
     public void testWrongMergeSets() {
         Set set1 = new Set(List.of(new Tile(1, "RED"), new Tile(2, "RED")));
@@ -99,6 +130,10 @@ public class BoardControllerTest {
         assertEquals(2, board.getSets().size());
     }
 
+    /**
+     * Tests the board validation logic.
+     * Ensures that valid and invalid board states are correctly identified.
+     */
     @Test
     public void testValidateBoard() {
         Set validSet = new Set(List.of(
@@ -119,5 +154,4 @@ public class BoardControllerTest {
 
         assertTrue(boardController.validateBoard(board));
     }
-
 }

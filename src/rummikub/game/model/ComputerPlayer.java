@@ -6,19 +6,43 @@ import rummikub.network.Protocol;
 
 import java.util.*;
 
+/**
+ * Represents a computer-controlled player in the Rummikub game.
+ * The computer player makes automated moves based on its current hand and the board state.
+ */
 public class ComputerPlayer extends Player {
     private BoardController boardController;
     private PlayerController playerController;
     private Board board;
+
+    /**
+     * Creates a computer player with the given name and controllers.
+     *
+     * @param name            The name of the computer player.
+     * @param boardController The board controller.
+     * @param playerController The player controller.
+     */
     public ComputerPlayer(String name, BoardController boardController, PlayerController playerController) {
         super(name);
         this.boardController = boardController;
         this.playerController = playerController;
     }
+
+    /**
+     * Creates a computer player with only a name, initializing an empty board.
+     *
+     * @param name The name of the computer player.
+     */
     public ComputerPlayer(String name){
         super(name);
         this.board = new Board();
     }
+
+    /**
+     * Updates the player's hand based on received data.
+     *
+     * @param handData The hand data in protocol format.
+     */
     public void updateHand(String handData){
         super.hand.getTiles().clear();
         handData = handData.replace("[","").replace("]","");
@@ -28,6 +52,12 @@ public class ComputerPlayer extends Player {
             super.hand.addTile(parseTile(tileString));
         }
     }
+
+    /**
+     * Updates the board based on received data.
+     *
+     * @param boardData The board data in protocol format.
+     */
     public void updateBoard(String boardData) {
         this.board.getSets().clear();
         if (boardData.equals("[]")) return;
@@ -44,6 +74,12 @@ public class ComputerPlayer extends Player {
             this.board.getSets().add(set);
         }
     }
+
+    /**
+     * Executes an automated move for the computer player.
+     *
+     * @return The move in protocol format, or "[]" if no move is made.
+     */
     public String makeAutomatedMove(){
         String moves;
         if(!this.hasPlayedInitialMeld()) {
@@ -64,7 +100,18 @@ public class ComputerPlayer extends Player {
         return "[]";
     }
 
+    /**
+     * returns the board object.
+     *
+     * @return The current board.
+     */
     public Board getBoard(){return this.board;}
+
+    /**
+     * Attempts to play the initial meld (a valid set worth at least 30 points).
+     *
+     * @return The move in protocol format, or null if no move was made.
+     */
     public String playInitialMeld() {
         List<Tile> hand = super.getHand().getTiles();
         hand.sort(Comparator.comparing(Tile::getColor).thenComparing(Tile::getNumber));
@@ -84,6 +131,11 @@ public class ComputerPlayer extends Player {
         return null;
     }
 
+    /**
+     * Attempts to form new sets from the player's hand.
+     *
+     * @return The move in protocol format, or null if no move was made.
+     */
     private String playSetsFromHand(){
         List<Tile> hand = super.hand.getTiles();
         hand.sort(Comparator.comparing(Tile::getColor).thenComparing(Tile::getNumber));
@@ -101,6 +153,12 @@ public class ComputerPlayer extends Player {
         }
         return null;
     }
+
+    /**
+     * Attempts to add tiles from the player's hand to existing board sets.
+     *
+     * @return The move in protocol format, or null if no move was made.
+     */
     private String playTilesToBoardSets() {
         if(!this.hasPlayedInitialMeld()){
             return null;
@@ -120,6 +178,10 @@ public class ComputerPlayer extends Player {
         }
         return null;
     }
+
+    /**
+     * Converts a set placement into protocol format.
+     */
     private String toProtocolFormatPlace(Set set, int setIndex){
         StringBuilder move = new StringBuilder();
         int tileIndex = 0;
@@ -131,6 +193,10 @@ public class ComputerPlayer extends Player {
         }
         return  move.toString();
     }
+
+    /**
+     * Parses a tile from protocol format.
+     */
     private Tile parseTile(String tileData){
         if (tileData.equals("J")) {
             return new Joker(); // Joker tile
@@ -148,6 +214,9 @@ public class ComputerPlayer extends Player {
         return new Tile(number,color);
     }
 
+    /**
+     * Calculates the total points of a set.
+     */
     public void takeTurn(Board board, Deck deck, PlayerController playerController) {
         if (!this.hasPlayedInitialMeld()) {
             if (playInitialMeld(board)) {
@@ -164,6 +233,11 @@ public class ComputerPlayer extends Player {
         playerController.drawTile(this, deck);
     }
 
+    /**
+     * Attempts to play the initial meld (a valid set worth at least 30 points).
+     *
+     * @return The move in protocol format, or null if no move was made.
+     */
     public boolean playInitialMeld(Board board) {
         List<Tile> hand = new ArrayList<>(this.getHand().getTiles());
         HashSet<Set> visitedSets = new HashSet<>();
@@ -184,6 +258,9 @@ public class ComputerPlayer extends Player {
         return false;
     }
 
+    /**
+     * Attempts to form new sets from the player's hand.
+     */
     public boolean playSetsFromHand(Board board) {
         List<Tile> hand = new ArrayList<>(this.getHand().getTiles());
         System.out.println("Starting to play sets from hand. Total tiles: " + hand.size());
@@ -224,7 +301,9 @@ public class ComputerPlayer extends Player {
         return foundValidSet;
     }
 
-
+    /**
+     * Attempts to add tiles from the player's hand to existing board sets.
+     */
     public boolean playTilesToBoardSets(Board board) {
         for (Tile tile : new ArrayList<>(this.getHand().getTiles())) {
             for (Set set : board.getSets()) {
@@ -242,7 +321,9 @@ public class ComputerPlayer extends Player {
         return false;
     }
 
-
+    /**
+     * Calculates the total points of a set.
+     */
     public int calculateSetPoints(Set set) {
         return set.getTiles().stream().mapToInt(tile -> {
             if (tile instanceof Joker) {

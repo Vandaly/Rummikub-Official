@@ -10,10 +10,18 @@ import java.util.List;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * Unit tests for the {Board} class.
+ * This class tests various board functionalities such as initial meld validation, adding sets,
+ * merging sets, and removing sets.
+ */
 public class BoardTest {
     private Board board;
     private TestPlayer player;
 
+    /**
+     * A test player subclass to facilitate testing without implementing full game logic.
+     */
     private static class TestPlayer extends Player {
         public TestPlayer(String name) {
             super(name);
@@ -25,12 +33,18 @@ public class BoardTest {
         }
     }
 
+    /**
+     * Sets up a new {Board} and a test player before each test.
+     */
     @BeforeEach
     public void setUp() {
         board = new Board();
         player = new TestPlayer("Test Player");
     }
 
+    /**
+     * Tests if an initial meld with a total of exactly 30 points is valid.
+     */
     @Test
     public void testValidInitialMeldThirtyWithoutJoker() {
         List<Set> sets = List.of(new Set(Arrays.asList(
@@ -41,6 +55,9 @@ public class BoardTest {
         assertTrue(board.isValidInitialMeld(sets));
     }
 
+    /**
+     * Tests if an initial meld below 30 points is invalid.
+     */
     @Test
     public void testValidInitialMeldBelowThirtyWithoutJoker() {
         List<Set> sets = List.of(new Set(Arrays.asList(
@@ -51,6 +68,9 @@ public class BoardTest {
         assertFalse(board.isValidInitialMeld(sets));
     }
 
+    /**
+     * Tests if an initial meld with a Joker, substituting a valid tile to make 30 points, is valid.
+     */
     @Test
     public void testValidInitialMeldThirtyWithJoker() {
         Joker joker = new Joker();
@@ -63,6 +83,9 @@ public class BoardTest {
         assertTrue(board.isValidInitialMeld(sets));
     }
 
+    /**
+     * Tests if an initial meld below 30 points with a Joker is invalid.
+     */
     @Test
     public void testInValidInitialMeldBelowThirtyWithJoker() {
         Joker joker = new Joker();
@@ -75,6 +98,9 @@ public class BoardTest {
         assertFalse(board.isValidInitialMeld(sets));
     }
 
+    /**
+     * Tests if multiple sets contributing to a valid initial meld are correctly validated.
+     */
     @Test
     public void testValidInitialMeldMultipleSets() {
         Joker joker = new Joker();
@@ -93,6 +119,9 @@ public class BoardTest {
         assertTrue(board.isValidInitialMeld(sets));
     }
 
+    /**
+     * Tests if multiple sets that do not reach 30 points together are invalid.
+     */
     @Test
     public void testInValidInitialMeldMultipleSets() {
         Joker joker = new Joker();
@@ -111,12 +140,18 @@ public class BoardTest {
         assertFalse(board.isValidInitialMeld(sets));
     }
 
+    /**
+     * Tests if an empty initial meld is invalid.
+     */
     @Test
     public void testEmptyInitialMeld() {
         List<Set> sets = List.of();
         assertFalse(board.isValidInitialMeld(sets));
     }
 
+    /**
+     * Tests if a valid set can be added after a player has played the initial meld.
+     */
     @Test
     public void testAddValidSetsAfterInitialMeld() {
         player.setPlayedInitialMeld(true);
@@ -131,6 +166,9 @@ public class BoardTest {
         assertTrue("Board should contain 1 set", board.getSets().size() == 1);
     }
 
+    /**
+     * Tests if two compatible sets are merged correctly.
+     */
     @Test
     public void testMergeValidSets() {
         List<Tile> tiles1 = Arrays.asList(new Tile(1, "RED"), new Tile(2, "RED"));
@@ -145,6 +183,9 @@ public class BoardTest {
         assertTrue("Board should contain 1 merged set", board.getSets().size() == 1);
     }
 
+    /**
+     * Tests if two incompatible sets are not merged.
+     */
     @Test
     public void testMergeInvalidSets() {
         List<Tile> tiles1 = Arrays.asList(new Tile(1, "RED"), new Tile(2, "RED"));
@@ -159,6 +200,9 @@ public class BoardTest {
         assertTrue("Board should still contain 2 sets", board.getSets().size() == 2);
     }
 
+    /**
+     * Tests if a set can be removed from the board.
+     */
     @Test
     public void testRemoveSet() {
         Set validSet = new Set(Arrays.asList(new Tile(10, "RED"), new Tile(10, "BLACK"), new Tile(10, "BLUE")));

@@ -11,6 +11,9 @@ import rummikub.game.model.Set;
 
 import java.util.*;
 
+/**
+ * Unit tests for the {ComputerPlayer} class.
+ */
 public class ComputerPlayerTest {
 
     private ComputerPlayer computerPlayer;
@@ -19,6 +22,9 @@ public class ComputerPlayerTest {
     private PlayerController mockPlayerController;
     private BoardController boardController;
 
+    /**
+     * Sets up the test environment before each test.
+     */
     @Before
     public void setUp() {
         mockBoard = new Board();
@@ -28,8 +34,16 @@ public class ComputerPlayerTest {
         computerPlayer = new ComputerPlayer("Test Player", new BoardController(mockBoard), mockPlayerController);
     }
 
+    /**
+     * Tests whether the computer player can play a valid initial meld.
+     * This test sets up a hand containing a valid run of three consecutive
+     * tiles of the same color and verifies that the computer successfully
+     * plays them as an initial meld on the board.
+     * After playing, the test checks that the hand no longer contains
+     * the tiles and that the board contains the new set.
+     */
     @Test
-    public void testPlayInitialMeld_validSet() {
+    public void testPlayInitialMeldValidSet() {
         Hand hand = computerPlayer.getHand();
         hand.addTile(new Tile(10, "RED"));
         hand.addTile(new Tile(11, "RED"));
@@ -51,12 +65,22 @@ public class ComputerPlayerTest {
         assertTrue("Board should contain the played set", containsSet);
     }
 
+    /**
+     * Tests whether the board validation method functions correctly.
+     */
     @Test
     public void testValidateBoard() {
         boolean result = boardController.validateBoard(mockBoard);
         assertTrue(result);
     }
 
+    /**
+     * Tests whether a tile can be successfully added to an existing group set on the board.
+     * A group set consists of tiles of the same rank but different colors.
+     * The test initializes a hand containing a tile and a board with an existing valid set.
+     * It then attempts to add the tile to the set and verifies that the operation succeeds.
+     * Finally, it checks that the tile is removed from the hand and added to the set correctly.
+     */
     @Test
     public void testAddTileToGroupSet() {
         Hand hand = computerPlayer.getHand();
@@ -84,6 +108,9 @@ public class ComputerPlayerTest {
         assertTrue("The updated set should contain the added tile", updatedSet.getTiles().contains(tile));
     }
 
+    /**
+     * Tests whether a hand correctly identifies if it contains a given tile.
+     */
     @Test
     public void testHandContainsTile() {
         Hand hand = computerPlayer.getHand();
@@ -93,6 +120,9 @@ public class ComputerPlayerTest {
         assertTrue(hand.contains(tile));
     }
 
+    /**
+     * Tests whether a tile can be successfully removed from a hand.
+     */
     @Test
     public void testRemoveTileFromHand() {
         Hand hand = computerPlayer.getHand();
@@ -105,6 +135,9 @@ public class ComputerPlayerTest {
         assertFalse(hand.contains(tile));
     }
 
+    /**
+     * Tests whether a hand correctly identifies as empty when it has no tiles.
+     */
     @Test
     public void testHandIsEmpty() {
         Hand hand = computerPlayer.getHand();
@@ -113,6 +146,9 @@ public class ComputerPlayerTest {
         assertTrue(hand.isEmpty());
     }
 
+    /**
+     * Tests whether the size of a hand is correctly reported.
+     */
     @Test
     public void testHandSize() {
         Hand hand = computerPlayer.getHand();
@@ -121,5 +157,4 @@ public class ComputerPlayerTest {
 
         assertEquals(2, hand.size());
     }
-
 }
