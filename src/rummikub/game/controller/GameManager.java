@@ -79,7 +79,18 @@ public class GameManager {
     // Set: 1 2  3 /  3 4 5     123  345
     // place RED 3 in set 1
     /**
-     * Advances to the next player's turn.
+     * Advances to the next player's turn, allowing them to take actions such as placing tiles,
+     * merging sets, splitting sets, or ending their turn.
+     *
+     * Preconditions:
+     * - The game must be running.
+     * - The current player must have a valid hand and access to the board.
+     *
+     * Postconditions:
+     * - If a valid move is made, the board is updated.
+     * - If the board becomes invalid, it is reverted to its previous state.
+     * - If the player does not play a tile, they draw one from the deck.
+     * - The turn moves to the next player.
      */
     public void nextTurn() {
         Player currentPlayer = players.get(currentPlayerIndex);
@@ -190,11 +201,17 @@ public class GameManager {
     }
 
     /**
-     * Handles adding a tile to a set.
+     * Attempts to add a specified tile to an existing set on the board.
+     * The input command should follow the format: "on set X add COLOR NUMBER",
+     * where X is the set index (1-based), and COLOR NUMBER represents the tile.
+     * If the addition is valid, the tile is removed from the player's hand and added to the set.
      *
-     * @param input         the input command
-     * @param currentPlayer the player performing the action
-     * @return true if successful, false otherwise.
+     * If the addition is invalid (e.g., tile doesn't fit the set's rules or isn't in the player's hand),
+     * an error message is printed, and no changes are made.
+     *
+     * @param input         the command specifying the set and tile to add.
+     * @param currentPlayer the player attempting the action.
+     * @return true if the tile was successfully added, false otherwise.
      */
     private boolean handleAddToSet(String input, Player currentPlayer) {
         try {
@@ -261,10 +278,15 @@ public class GameManager {
     }
 
     /**
-     * Parses a string input into a list of sets of tiles.
+     * Converts a formatted string into a list of tile sets.
+     * The input string represents sets separated by '|', and tiles within a set
+     * are separated by ',' (e.g., "RED 5,BLUE 6|YELLOW 2,RED 2,BLACK 2").
+     * Each tile is described by its color and number, while Jokers are represented as "JOKER".
+     * If the input is empty or incorrectly formatted, an error message is printed,
+     * and parsing continues for valid parts.
      *
-     * @param input the input string
-     * @return a list of sets containing tiles
+     * @param input the formatted string representing sets of tiles.
+     * @return a list of sets containing the parsed tiles.
      */
     private List<Set> parseTiles(String input) {
         List<Set> sets = new ArrayList<>();
@@ -295,11 +317,22 @@ public class GameManager {
     }
 
     /**
-     * Executes a series of moves for a player.
+     * Executes a sequence of moves for a player, modifying the board and their hand accordingly.
      *
-     * @param moveList the list of moves
-     * @param player   the player making the moves
-     * @return a protocol status string
+     * Preconditions:
+     * - The player must be in the game and it must be their turn.
+     * - The move list must be a valid sequence of actions.
+     * - If the player has not played their initial meld, they cannot manipulate existing sets.
+     *
+     * Postconditions:
+     * - If all moves are valid, the board and player’s hand are updated.
+     * - If any move is invalid, the board and hand state are reverted.
+     * - If the player has not played their initial meld, they must complete it successfully.
+     * - The function returns a protocol status string indicating success or the specific error.
+     *
+     * @param moveList the list of moves to execute.
+     * @param player   the player making the moves.
+     * @return a protocol status string indicating success or failure.
      */
     public String executeMoves(String[] moveList,Player player){
         String success = "1";

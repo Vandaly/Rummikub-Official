@@ -93,7 +93,16 @@ public class BoardController {
     }
 
     /**
-     * Places a tile at a specific index in a set or creates a new set if necessary.
+     * Places a tile in an existing set or creates a new set if necessary.
+     *
+     * Preconditions:
+     * {setIndex} must be within range or equal to the number of sets (to create a new one).
+     * {tile} must not be null.
+     * {tileIndex} must be 0 (start) or the set's size (end).
+     *
+     * Postconditions:
+     * Tile is placed in the specified set or a new set is created.
+     * Joker placeholders are updated if applicable.
      *
      * @param setIndex  The index of the set.
      * @param tile      The tile to place.
@@ -158,6 +167,12 @@ public class BoardController {
         return true;
     }
 
+    /**
+     * Adds a tile to a set in the correct order.
+     *
+     * @param targetSet Set to modify.
+     * @param tile      Tile to add.
+     */
     private void addTileInOrder(Set targetSet, Tile tile) {
         List<Tile> tiles = targetSet.getTiles();
 
@@ -175,6 +190,13 @@ public class BoardController {
         }
     }
 
+    /**
+     * Checks if a tile can be added to a set while keeping it valid.
+     *
+     * @param targetSet Set to check.
+     * @param tile      Tile to validate.
+     * @return {@code true} if the tile can be added, {@code false} otherwise.
+     */
     private boolean canAddTileToSet(Set targetSet, Tile tile) {
         List<Tile> tempSet = new ArrayList<>(targetSet.getTiles());
         tempSet.add(tile);

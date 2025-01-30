@@ -173,7 +173,12 @@ public class Set {
         }
     }
 
-
+    /**
+     * Checks if a tile can be added to a group set.
+     *
+     * @param tile The tile to check.
+     * @return {@code true} if the tile can be added to the group, {@code false} otherwise.
+     */
     private boolean canAddToGroup(Tile tile) {
         if (tiles.stream().anyMatch(t -> t.getColor().equals(tile.getColor()))) {
             return false;
@@ -196,10 +201,19 @@ public class Set {
     }
 
     /**
-     * Determines the placeholder values for a Joker at a given index.
+     * Determines the placeholder tile(s) for a Joker at the given index within a set.
+     * The placeholder is chosen based on the set type (group or run) and existing tiles.
+     *
+     * Preconditions:
+     * - The set must contain at least one non-Joker tile.
+     * - The jokerIndex must be a valid index within the set.
+     *
+     * Postconditions:
+     * - Returns a list of placeholder tiles representing the Joker's value.
+     * - If the set is too small to determine a placeholder, an empty list is returned.
      *
      * @param jokerIndex The index of the Joker in the set.
-     * @return A list of placeholder tiles representing the Joker's value.
+     * @return A list of placeholder tiles representing the Joker’s assigned value.
      */
     public List<Tile> determinePlaceHolder(int jokerIndex){
         List<Integer> nonJokerNumbers = this.tiles.stream().filter(tile -> !(tile instanceof Joker)).map(Tile::getNumber).toList();

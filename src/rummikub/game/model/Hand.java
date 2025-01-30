@@ -117,11 +117,12 @@ public class Hand implements Iterable<Tile> {
     }
 
     /**
-     * Sets the tiles in the hand to a new list of tiles.
-     * This method ensures deep copying of Joker tiles to preserve placeholders.
+     * Replaces the current tiles in the hand with a new list of tiles.
+     * Ensures deep copying of Joker tiles to maintain their placeholder values.
+     * Regular tiles are also copied to avoid unintended modifications.
      *
-     * @param newTiles The new list of tiles to set.
-     * @throws IllegalArgumentException if the new tile list is null.
+     * @param newTiles The new list of tiles to be assigned to the hand.
+     * @throws IllegalArgumentException if the provided tile list is null.
      */
     public void setTiles(List<Tile> newTiles) {
         if (newTiles == null) {

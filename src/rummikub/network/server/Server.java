@@ -21,8 +21,13 @@ public class Server implements ServerProtocol,Runnable{
     private PlayerController playerController;
     private Player currentPlayer;
 
-
-
+    /**
+     * The entry point for the Rummikub server application.
+     * <p>
+     * This method starts the server on a specified port, creates a new {Server} instance,
+     * and runs it in a separate thread. It also listens for user input, allowing the server
+     * to be stopped by typing "exit".
+     */
     public static void main(String[] args) {
         int port = 8888;
         System.out.println("Starting Rummikub Server...");
@@ -39,6 +44,12 @@ public class Server implements ServerProtocol,Runnable{
             }
         }
     }
+
+    /**
+     * Initializes a new instance of the {Server} class.
+     *
+     * @param port The port number on which the server will listen for client connections.
+     */
     public Server(int port) {
         try {
             serverSocket = new ServerSocket(port);
@@ -50,9 +61,22 @@ public class Server implements ServerProtocol,Runnable{
             System.out.println("Error starting server: " + e.getMessage());
         }
     }
+
+    /**
+     * Retrieves the {GameManager} instance associated with the current game.
+     *
+     * @return The {GameManager} instance managing the game state.
+     */
     public GameManager getGameManager() {
         return this.gameManager;
     }
+
+    /**
+     * Stops the server and disconnects all connected clients.
+     * This method:
+     * Closes all active client connections.
+     * Shuts down the server socket to prevent new connections.
+     */
     public void stopServer() {
         try {
             synchronized (clients) {
@@ -66,6 +90,14 @@ public class Server implements ServerProtocol,Runnable{
             System.err.println("Error while stopping the server: " + e.getMessage());
         }
     }
+
+    /**
+     * Listens for incoming client connections and handles authentication.
+     * <p>
+     * This method continuously accepts client connections and processes their handshake requests.
+     * If a client successfully connects, a new {ClientHandler} is created and assigned to a
+     * separate thread to manage client communication.
+     */
     @Override
     public void run() {
         try {
@@ -127,6 +159,12 @@ public class Server implements ServerProtocol,Runnable{
             System.out.println("Error accepting client connection: " +e.getMessage());
         }
     }
+
+    /**
+     * Removes a client from the list of connected clients.
+     *
+     * @param clientHandler The {ClientHandler} instance representing the client to be removed.
+     */
     public void removeClient(ClientHandler clientHandler){
         this.clients.remove(clientHandler);
     }
@@ -159,8 +197,15 @@ public class Server implements ServerProtocol,Runnable{
     ArrayList<Player> players = new ArrayList<>();
     private AtomicInteger readyCount = new AtomicInteger(0);
 
-
-
+    /**
+     * Handles the "READY" command from a client, marking them as ready for the game.
+     * This method:
+     * Retrieves the player's name from the current thread.
+     * Checks if the player exists in the game.
+     * dds the player to the list of ready players if they are not already marked as ready.
+     * Increments the ready count and starts the game if all connected players are ready.
+     * The game will only start if at least two players are ready.
+     */
     @Override
     public void handleReady() {
         String clientName = Thread.currentThread().getName();
@@ -187,11 +232,24 @@ public class Server implements ServerProtocol,Runnable{
         }
     }
 
+    /**
+     * Checks whether the game has started.
+     *
+     * @return {@code true} if the game has started, otherwise {@code false}.
+     */
     public boolean isGameStarted() {
         return gameStarted;
     }
 
-
+    /**
+     * Retrieves a {Player} object based on the player's name.
+     * <p>
+     * This method iterates through the list of connected clients and
+     * matches the provided name with the stored client names.
+     *
+     * @param name The name of the player to retrieve.
+     * @return The {Player} object associated with the given name, or {null} if not found.
+     */
     private Player getPlayerByName(String name) {
         for (ClientHandler clientHandler : clients) {
             if (clientHandler.getClientName().equals(name)) {
@@ -200,7 +258,6 @@ public class Server implements ServerProtocol,Runnable{
         }
         return null;
     }
-
 
     /**
      * Handles the MOVES command sent by a client with their list of actions.
@@ -230,6 +287,14 @@ public class Server implements ServerProtocol,Runnable{
             doInvalid(response,clientHandler);
         }
     }
+
+    /**
+     * Validates the format of a series of moves received from a player.
+     * Moves should follow specific formats for placement ("P") and movement ("M").
+     *
+     * @param moves An array of move strings, each representing an action taken by the player.
+     * @return {true} if all moves are valid according to the format; {false} otherwise.
+     */
     private boolean validMovesFormat(String[] moves){
         if (moves.length == 1 && moves[0].equals("[]")) {
             return true;
@@ -252,6 +317,14 @@ public class Server implements ServerProtocol,Runnable{
         }
         return true;
     }
+
+    /**
+     * Validates if the given tile string is a properly formatted tile.
+     * A valid tile consists of a color character ('R', 'B', 'Y', 'b') followed by a number (1-13) or a joker ('J').
+     *
+     * @param tile The tile string to validate.
+     * @return {true} if the tile is correctly formatted; {false} otherwise.
+     */
     private boolean isValidTile(String tile){
         if((tile.length() < 2 && !tile.equals("J")) || tile.length() > 3){
             return false;
@@ -266,6 +339,13 @@ public class Server implements ServerProtocol,Runnable{
         }
         return true;
     }
+
+    /**
+     * Checks if a given string represents a valid integer.
+     *
+     * @param number The string to check.
+     * @return {true} if the string is an integer; {false} otherwise.
+     */
     private boolean isInteger(String number){
         try {
             Integer.parseInt(number);
@@ -274,8 +354,6 @@ public class Server implements ServerProtocol,Runnable{
             return false;
         }
     }
-
-
 
     /**
      * Handles the BOARD command sent by a client to request the current board state.
@@ -391,13 +469,16 @@ public void doHand(ClientHandler clientHandler) {
         }
     }
 
+    /**
+     * Advances the turn to the next player in the game.
+     * This method moves to the next player in the turn order and initiates their turn.
+     * It ensures thread safety using the {synchronized} keyword to prevent race conditions.
+     */
     public synchronized void advanceTurn() {
         gameManager.moveToNextPlayer();
         Player nextPlayer = gameManager.getPlayers().get(gameManager.currentPlayerIndex);
         doTurn(nextPlayer.getName());
     }
-
-
 
     /**
      * Broadcasts the BOARD command to inform all players about the current board's state.

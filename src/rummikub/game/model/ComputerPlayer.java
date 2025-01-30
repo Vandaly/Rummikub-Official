@@ -39,7 +39,8 @@ public class ComputerPlayer extends Player {
     }
 
     /**
-     * Updates the player's hand based on received data.
+     * Updates the player's hand based on received data in protocol format.
+     * The hand is cleared first, and then tiles are added from the provided string.
      *
      * @param handData The hand data in protocol format.
      */
@@ -54,7 +55,8 @@ public class ComputerPlayer extends Player {
     }
 
     /**
-     * Updates the board based on received data.
+     * Updates the board based on received data in protocol format.
+     * All current sets on the board are cleared and replaced with the data from the protocol.
      *
      * @param boardData The board data in protocol format.
      */
@@ -77,6 +79,8 @@ public class ComputerPlayer extends Player {
 
     /**
      * Executes an automated move for the computer player.
+     * The method first attempts the initial meld, then tries to form new sets from the player's hand,
+     * and finally attempts to add tiles to existing sets on the board. If no move is possible, it returns "[]".
      *
      * @return The move in protocol format, or "[]" if no move is made.
      */
@@ -109,6 +113,8 @@ public class ComputerPlayer extends Player {
 
     /**
      * Attempts to play the initial meld (a valid set worth at least 30 points).
+     * The method sorts the player's hand and checks every possible combination of three tiles for a valid set.
+     * If a valid set is found, it is played as the initial meld.
      *
      * @return The move in protocol format, or null if no move was made.
      */
@@ -133,6 +139,8 @@ public class ComputerPlayer extends Player {
 
     /**
      * Attempts to form new sets from the player's hand.
+     * This method checks for every possible combination of three tiles in the hand to form a valid set.
+     * If a valid set is found, it is played on the board.
      *
      * @return The move in protocol format, or null if no move was made.
      */
@@ -156,6 +164,8 @@ public class ComputerPlayer extends Player {
 
     /**
      * Attempts to add tiles from the player's hand to existing board sets.
+     * This method checks if any tile in the player's hand can be added to an existing set on the board.
+     * If a tile can be added, it is placed and the tile is removed from the hand.
      *
      * @return The move in protocol format, or null if no move was made.
      */
@@ -181,6 +191,11 @@ public class ComputerPlayer extends Player {
 
     /**
      * Converts a set placement into protocol format.
+     * This method creates a protocol-compliant string representation of the tiles placed on the board.
+     *
+     * @param set The set to convert.
+     * @param setIndex The index of the set on the board.
+     * @return A string representing the set in protocol format.
      */
     private String toProtocolFormatPlace(Set set, int setIndex){
         StringBuilder move = new StringBuilder();
@@ -196,6 +211,10 @@ public class ComputerPlayer extends Player {
 
     /**
      * Parses a tile from protocol format.
+     * This method converts a protocol string representation of a tile into a `Tile` object.
+     *
+     * @param tileData The tile data in protocol format.
+     * @return The parsed `Tile` object.
      */
     private Tile parseTile(String tileData){
         if (tileData.equals("J")) {
@@ -215,7 +234,11 @@ public class ComputerPlayer extends Player {
     }
 
     /**
-     * Calculates the total points of a set.
+     * Executes the player's turn. The method follows a sequence of actions depending on the current
+     *
+     * @param board The current game board that holds the sets played by all players.
+     * @param deck The deck from which the player can draw a tile if no valid moves are found.
+     * @param playerController The controller responsible for handling actions related to the player's hand.
      */
     public void takeTurn(Board board, Deck deck, PlayerController playerController) {
         if (!this.hasPlayedInitialMeld()) {
@@ -234,9 +257,13 @@ public class ComputerPlayer extends Player {
     }
 
     /**
-     * Attempts to play the initial meld (a valid set worth at least 30 points).
+     * Attempts to play the initial meld (a valid set worth at least 30 points) from the player's hand.
+     * The initial meld is a required move that consists of a valid set worth a minimum of 30 points.
+     * The method checks all possible combinations of three tiles from the player's hand and determines
+     * if they form a valid set that meets the point requirement.
      *
-     * @return The move in protocol format, or null if no move was made.
+     * @param board The current game board where the initial meld is attempted to be added.
+     * @return `true` if a valid initial meld was played, otherwise `false`.
      */
     public boolean playInitialMeld(Board board) {
         List<Tile> hand = new ArrayList<>(this.getHand().getTiles());
@@ -259,7 +286,18 @@ public class ComputerPlayer extends Player {
     }
 
     /**
-     * Attempts to form new sets from the player's hand.
+     * Attempts to form new valid sets from the player's hand and place them on the board.
+     * The method evaluates all combinations of three tiles from the player's hand and checks if
+     * they form a valid set according to the game's rules. If a valid set is found, it is added
+     * to the board, and the corresponding tiles are removed from the player's hand.
+     *
+     * Precondition: The player has a valid hand and the game board is in a valid state.
+     * Postcondition: If a valid set is found, it is placed on the board, and the corresponding tiles are
+     *               removed from the player's hand. If no valid set can be formed, no changes are made
+     *               to the board or the player's hand.
+     *
+     * @param board The current game board where the valid sets should be added.
+     * @return {true} if a valid set is successfully formed and added to the board, otherwise {false}.
      */
     public boolean playSetsFromHand(Board board) {
         List<Tile> hand = new ArrayList<>(this.getHand().getTiles());
@@ -303,6 +341,10 @@ public class ComputerPlayer extends Player {
 
     /**
      * Attempts to add tiles from the player's hand to existing board sets.
+     * This method checks if any tile in the player's hand can be added to an existing set on the board.
+     * If a tile can be added, it is placed and the tile is removed from the hand.
+     *
+     * @return The move in protocol format, or null if no move was made.
      */
     public boolean playTilesToBoardSets(Board board) {
         for (Tile tile : new ArrayList<>(this.getHand().getTiles())) {
@@ -323,6 +365,10 @@ public class ComputerPlayer extends Player {
 
     /**
      * Calculates the total points of a set.
+     * This method sums the points of all tiles in the set, considering jokers as well.
+     *
+     * @param set The set to calculate the points for.
+     * @return The total points of the set.
      */
     public int calculateSetPoints(Set set) {
         return set.getTiles().stream().mapToInt(tile -> {

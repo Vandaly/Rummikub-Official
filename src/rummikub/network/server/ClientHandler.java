@@ -3,15 +3,14 @@ package rummikub.network.server;
 import rummikub.game.model.*;
 import rummikub.network.Protocol;
 
-import javax.smartcardio.Card;
 import java.io.*;
 import java.net.Socket;
-import java.sql.SQLOutput;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
 
-
+/**
+ * Handles communication between the server and a connected client.
+ * This class manages input and output streams, processes client commands,
+ * and maintains the player's information.
+ */
 public class ClientHandler implements Runnable{
     private BufferedReader in;
     private BufferedWriter out;
@@ -20,6 +19,13 @@ public class ClientHandler implements Runnable{
     private String clientName;
     private HumanPlayer player;
 
+    /**
+     * Constructs a ClientHandler instance to manage communication with a specific client.
+     *
+     * @param socket     The socket connected to the client.
+     * @param server     The server managing the game.
+     * @param clientName The name of the connected client.
+     */
     public ClientHandler(Socket socket, Server server,String clientName) {
         try {
             this.socket = socket;
@@ -33,10 +39,21 @@ public class ClientHandler implements Runnable{
             shutDown();
         }
     }
+
+    /**
+     * Gets the player associated with this client.
+     *
+     * @return The HumanPlayer instance representing this client.
+     */
     public Player getPlayer() {
         return this.player;
     }
 
+    /**
+     * Listens for incoming messages from the client and processes them.
+     * The method continuously reads input from the client and delegates
+     * the handling of commands accordingly.
+     */
     @Override
     public void run() {
         String message;
@@ -54,6 +71,13 @@ public class ClientHandler implements Runnable{
             shutDown();
         }
     }
+
+    /**
+     * Handles a command received from the client.
+     * Parses the message and delegates the command to the appropriate server method.
+     *
+     * @param message The message received from the client.
+     */
     private void handleCommand(String message){
         String[] parts = message.split(Protocol.COMMAND_SEPARATOR);
         if (!message.contains(Protocol.COMMAND_SEPARATOR) && parts.length>2) {
@@ -79,6 +103,11 @@ public class ClientHandler implements Runnable{
         }
     }
 
+    /**
+     * Sends a response message to the client.
+     *
+     * @param message The message to be sent to the client.
+     */
     public void sendResponse(String message){
         try {
             out.write(message);
@@ -89,6 +118,12 @@ public class ClientHandler implements Runnable{
             shutDown();
         }
     }
+
+    /**
+     * Closes all connections and removes the client from the server.
+     * This method ensures that input and output streams, as well as the socket,
+     * are properly closed to prevent resource leaks.
+     */
     public void shutDown(){
         try{
             if(in != null) in.close();
@@ -100,11 +135,14 @@ public class ClientHandler implements Runnable{
         server.removeClient(this);
         System.out.println(clientName+" disconnected");
     }
+
+    /**
+     * Retrieves the name of the client.
+     *
+     * @return The name of the client.
+     */
     public String getClientName() {
         return clientName;
     }
-
-
-
 
 }

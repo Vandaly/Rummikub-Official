@@ -134,11 +134,14 @@ public abstract class Player {
     }
 
     /**
-     * Calculates and updates the score for all players at the end of the game.
+     * Calculates and updates the final scores for all players at the end of the game.
+     * The winner gains points equal to the total penalties of all other players,
+     * while each losing player receives a penalty based on their remaining tiles.
+     * Jokers carry an additional penalty specified by the given joker penalty value.
      *
-     * @param players      The list of players in the game.
-     * @param winner       The winning player.
-     * @param jokerPenalty The penalty points for Jokers.
+     * @param players      The list of all players participating in the game.
+     * @param winner       The player who has won the game.
+     * @param jokerPenalty The number of penalty points assigned to each Joker in a player's hand.
      */
     public void calculateScore(List<Player> players, Player winner, int jokerPenalty) {
         int totalScore = 0;
@@ -183,15 +186,6 @@ public abstract class Player {
      * @return {@code true} if the set was played successfully, {@code false} otherwise.
      */
     public abstract boolean playSet(Set set, Board board);
-
-    /**
-     * Replaces a Joker on the board with a tile from the player's hand.
-     *
-     * @param joker          The Joker to replace.
-     * @param replacementTile The tile to use as a replacement.
-     * @param board          The game board.
-     * @return {@code true} if the replacement was successful, {@code false} otherwise.
-     */
 
     /**
      * Checks if this player is equal to another object.

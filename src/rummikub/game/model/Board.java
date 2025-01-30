@@ -106,7 +106,13 @@ public class Board {
     }
 
     /**
-     * Merges two sets at specified indices if the resulting set is valid.
+     * Merges two sets of tiles from the list of sets at the specified indices,
+     * if the resulting merged set is valid according to the set's validation rules.
+     * The method attempts to merge the sets in two possible orders:
+     * - The first set followed by the second set.
+     * - The second set followed by the first set.
+     * If either merge results in a valid set, the sets are removed from the list
+     * and replaced by the newly merged set.
      *
      * @param firstSetIndex  the index of the first set to merge.
      * @param secondSetIndex the index of the second set to merge.

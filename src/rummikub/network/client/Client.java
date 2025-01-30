@@ -1,13 +1,10 @@
 package rummikub.network.client;
 
 import rummikub.game.model.ComputerPlayer;
-import rummikub.game.model.Player;
 import rummikub.network.Protocol;
-import rummikub.network.server.ClientHandler;
 
 import java.io.*;
 import java.net.Socket;
-import java.util.Scanner;
 
 public class Client implements ClientProtocol,Runnable {
     private Socket socket;
@@ -19,6 +16,14 @@ public class Client implements ClientProtocol,Runnable {
     private boolean isComputerPlayer;
     private ComputerPlayer computerPlayer;
 
+    /**
+     * The main method to start the Rummikub client.
+     * It prompts the user for their name, whether they want to play as a computer,
+     * the server IP, and the port to connect to.
+     * Then, it initializes the client and starts a new thread for it.
+     *
+     * @param args Command-line arguments (not used).
+     */
     public static void main(String[] args) {
 //        Scanner scanner = new Scanner(System.in);
 //        System.out.println("Welcome to Rummikub! What is your name?");
@@ -34,6 +39,15 @@ public class Client implements ClientProtocol,Runnable {
         new Thread(client).start();
     }
 
+    /**
+     * Constructs a Client instance and establishes a connection to the specified server.
+     * Initializes input and output streams and sets up the client name and type.
+     *
+     * @param serverIP          The IP address of the server to connect to.
+     * @param port              The port number for the connection.
+     * @param clientName        The name of the client.
+     * @param isComputerPlayer  A boolean indicating if the client is a computer player.
+     */
     public Client(String serverIP,int port,String clientName, boolean isComputerPlayer) {
         try {
             this.socket = new Socket(serverIP, port);
@@ -53,6 +67,10 @@ public class Client implements ClientProtocol,Runnable {
         }
     }
 
+    /**
+     * Runs the client to handle communication with the server.
+     * A separate thread is started to handle user input, and server messages are processed in a loop.
+     */
     @Override
     public void run() {
         Thread userInputThread = new Thread(() -> {
@@ -85,6 +103,12 @@ public class Client implements ClientProtocol,Runnable {
             shutDown();
         }
     }
+
+    /**
+     * Processes user input commands and executes the corresponding actions.
+     *
+     * @param input The command input by the user.
+     */
     private void handleUserInput(String input){
         try {
             String[] parts = input.trim().split(" ",2);
@@ -116,6 +140,12 @@ public class Client implements ClientProtocol,Runnable {
             view.showMessage("Error process input: "+e.getMessage());
         }
     }
+
+    /**
+     * Processes and handles messages received from the server.
+     *
+     * @param message The message received from the server.
+     */
     private void handleServerMessage(String message){
         String [] parts = Protocol.decodeArgs(message);
         switch (parts[0]){
@@ -141,6 +171,12 @@ public class Client implements ClientProtocol,Runnable {
             default -> view.showMessage("Unknown server message "+message);
         }
     }
+
+    /**
+     * Sends a message to the server.
+     *
+     * @param message The message to be sent.
+     */
     public void sendMessage(String message){
         try {
             this.out.write(message);
