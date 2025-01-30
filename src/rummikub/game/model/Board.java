@@ -14,7 +14,7 @@ public class Board {
     }
 
     public List<Set> getSets() {
-        return new ArrayList<>(sets);
+        return sets;
     }
     public boolean isValidInitialMeld(List<Set> sets){
         int sum = 0;

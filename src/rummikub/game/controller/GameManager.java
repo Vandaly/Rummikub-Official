@@ -3,8 +3,10 @@ package rummikub.game.controller;
 import rummikub.game.model.*;
 import rummikub.game.model.Set;
 import rummikub.network.Protocol;
+import rummikub.network.server.Server;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 public class GameManager {
@@ -165,7 +167,7 @@ public class GameManager {
             int setIndex = Integer.parseInt(parts[2]) - 1;
             Tile tileToAdd = parseTiles(parts[4]).get(0).getTiles().get(0);
 
-            if (boardController.addTileToSet(board, setIndex, tileToAdd)) {
+            if (boardController.addTileToSet(board,setIndex, tileToAdd)) {
                 if (!playerController.removeTilesFromHand(currentPlayer, List.of(tileToAdd))) {
                     System.out.println("Tile: " + tileToAdd + " not in hande");
                     return false;
@@ -241,46 +243,67 @@ public class GameManager {
         }
         if(moveList[0].equals("[]")) {
             System.out.println(moveList);
-            playerController.drawTile(player,deck);
+            playerController.drawTile(player,game.getDeck());
             return success;
         }
         List<Set> originalBoard = boardController.deepCopyBoardSets(board.getSets());
         List<Tile> originalHand = playerController.deepCopyHand(player.getHand().getTiles());
+        HashSet<Integer> setsManipulatedIndexes = new HashSet<>();
         for(String move:moveList){
             String[] parts = move.split(",");
             String action = parts[0];
+            System.out.println(action);
             if(action.equals("P")){
                 String tileData = parts[1];
                 int toSetIndex = Integer.parseInt(parts[2]);
-                int toIndex = Integer.parseInt(parts[3]);
+                int toIndex = Integer.parseInt(parts[3].replaceAll("^\\[|\\]$", ""));
                 Tile tile = parseTile(tileData);
+                setsManipulatedIndexes.add(toSetIndex);
                 if(!player.getHand().contains(tile)){
+                    revertState(originalBoard,player,originalHand);
                     return Protocol.INVALID_TILE_NOT_OWNED;
                 }
-                if(!boardController.placeTile(board,toSetIndex,tile,toIndex)){
+                if(!player.hasPlayedInitialMeld() && board.getSets().size()-1 > toSetIndex){
+                    return Protocol.INVALID_ILLEGAL_ACTION;
+                }
+                if(!boardController.placeTile(toSetIndex,tile,toIndex)){
+                    revertState(originalBoard,player,originalHand);
                     return Protocol.INVALID_TILE_ALREADY_EXISTS;
                 }
                 playerController.removeTilesFromHand(player,List.of(tile));
 
             } else{
+                if(!player.hasPlayedInitialMeld()){
+                    return Protocol.INVALID_ILLEGAL_ACTION;
+                }
                 int fromSetIndex = Integer.parseInt(parts[1]);
                 String tileData = parts[2];
                 int toSetIndex = Integer.parseInt(parts[3]);
-                int toIndex = Integer.parseInt(parts[4]);
+                int toIndex = Integer.parseInt(parts[4].replaceAll("^\\[|\\]$", ""));
                 Tile tile = parseTile(tileData);
-                if(!boardController.moveTile(board,fromSetIndex,tile,toSetIndex,toIndex)){
+                if(!boardController.moveTile(fromSetIndex,tile,toSetIndex,toIndex)){
+                    revertState(originalBoard,player,originalHand);
                     return Protocol.INVALID_TILE_ALREADY_EXISTS;
                 }
 
             }
         }
+        List<Set> setsManipulated = setsManipulatedIndexes.stream().map(board.getSets()::get).collect(Collectors.toList());
+        if(!player.hasPlayedInitialMeld() && !board.isValidInitialMeld(setsManipulated)){
+            revertState(originalBoard,player,originalHand);
+            return Protocol.INVALID_INSUFFICIENT_POINTS;
+        }
         System.out.println(board.toProtocolFormat());
         if(!boardController.validateBoard(board)){
-            boardController.revertState(board, originalBoard);
-            player.getHand().setTiles(originalHand);
+            revertState(originalBoard,player,originalHand);
             return Protocol.INVALID_ILLEGAL_ACTION;
         }
+        player.setPlayedInitialMeld(true);
         return success;
+    }
+    private void revertState(List<Set> originalBoard,Player player,List<Tile> originalHand){
+        boardController.revertState(this.board,originalBoard);
+        player.getHand().setTiles(originalHand);
     }
     private Tile parseTile(String tileData){
         if(tileData.equals("J")){

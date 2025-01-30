@@ -2,18 +2,66 @@ package rummikub.game.model;
 
 import rummikub.game.controller.PlayerController;
 import rummikub.game.controller.BoardController;
+import rummikub.network.Protocol;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class ComputerPlayer extends Player {
-    private final BoardController boardController;
-    private final PlayerController playerController;
-
+    private BoardController boardController;
+    private PlayerController playerController;
+    private Board board;
     public ComputerPlayer(String name, BoardController boardController, PlayerController playerController) {
         super(name);
         this.boardController = boardController;
         this.playerController = playerController;
+    }
+    public ComputerPlayer(String name){
+        super(name);
+        this.board = new Board();
+    }
+    public void updateHand(String handData){
+        this.hand.getTiles().clear();
+        handData = handData.replace("[","").replace("]","");
+        if(handData.isEmpty()) return;
+        String[] tilesString = handData.split(Protocol.LIST_SEPARATOR);
+        for(String tileString:tilesString){
+            this.hand.addTile(parseTile(tileString));
+        }
+    }
+    public void updateBoard(String boardData){
+        this.board.getSets().clear();
+        if (boardData.equals("[]")) return;
+        boardData = boardData.substring(1, boardData.length() - 1);
+        String[] setStrings = boardData.split("\\],\\[");
+        for (String setString : setStrings) {
+            List<Tile> tiles = new ArrayList<>();
+            String[] tileStrings = setString.split(",");
+            for (String tileString : tileStrings) {
+                tiles.add(parseTile(tileString));
+            }
+            this.board.addSets(List.of(new Set(tiles)));
+        }
+
+    }
+    public String makeAutomatedMove(){
+        return null;
+    }
+    private Tile parseTile(String tileData){
+        if (tileData.equals("J")) {
+            return new Joker(); // Joker tile
+        }
+        char colorCode = tileData.charAt(0);
+        String value = tileData.substring(1);
+        int number = Integer.parseInt(value);
+        String color = switch (colorCode) {
+            case 'R' -> "RED";
+            case 'B' -> "BLACK";
+            case 'Y' -> "YELLOW";
+            case 'b' -> "BLUE";
+            default -> throw new IllegalArgumentException("Invalid tile color: " + colorCode);
+        };
+        return new Tile(number,color);
     }
 
     public void takeTurn(Board board, Deck deck, PlayerController playerController) {

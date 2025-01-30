@@ -44,7 +44,7 @@ public class BoardController {
         board.setSets(originalSets);
     }
 
-    public boolean addTileToSet(Board board, int setIndex, Tile tile) {
+    public boolean addTileToSet(Board board,int setIndex, Tile tile) {
         if (setIndex < 0 || setIndex >= board.getSets().size()) {
             System.out.println("Invalid set index.");
             return false;
@@ -60,23 +60,31 @@ public class BoardController {
             return false;
         }
     }
-    public boolean placeTile(Board board, int setIndex,Tile tile,int tileIndex){
+    public boolean placeTile(int setIndex,Tile tile,int tileIndex){
         if (setIndex < 0 || setIndex > board.getSets().size()) {
             return false;
         }
-        if(setIndex == board.getSets().size() || setIndex == 0){
+        if(setIndex == this.board.getSets().size() || this.board.getSets().size() == 0){
             Set set = new Set(List.of(tile));
-            board.getSets().add(set);
+            this.board.getSets().add(set);
+            System.out.println("Added "+tile.toProtocolFormat()+" to set "+set.toProtocolFormat());
+            System.out.println("The board has now: "+this.board.toProtocolFormat());
+            System.out.println(this.board.getSets().get(0).getTiles());
+            set.assignJokerPlaceHolders();
             return true;
         }
-        Set targetSet = board.getSets().get(setIndex);
-        if(tileIndex != 0 || tileIndex != targetSet.getTiles().size()){
+        Set targetSet = this.board.getSets().get(setIndex);
+        if(tileIndex != 0 && tileIndex != targetSet.getTiles().size()){
             return false;
         }
         targetSet.getTiles().add(tileIndex,tile);
+        System.out.println("Added "+tile.toProtocolFormat()+" to set "+targetSet.toProtocolFormat());
+        System.out.println("The board has now: "+this.board.toProtocolFormat());
+        System.out.println(this.board.getSets().get(0).getTiles());
+        targetSet.assignJokerPlaceHolders();
         return true;
     }
-    public boolean moveTile(Board board,int fromSetIndex,Tile tile, int toSetIndex,int toIndex){
+    public boolean moveTile(int fromSetIndex,Tile tile, int toSetIndex,int toIndex){
         List<Set> sets = board.getSets();
         if(fromSetIndex < 0 || fromSetIndex > sets.size() || toSetIndex < 0 || toSetIndex > sets.size()){
             return false;
@@ -92,7 +100,7 @@ public class BoardController {
             return true;
         }
         Set toSet = sets.get(toSetIndex);
-        if(toIndex != 0 || toIndex != toSet.getTiles().size()){
+        if(toIndex != 0 && toIndex != toSet.getTiles().size()){
             return false;
         }
         fromSet.getTiles().remove(tile);

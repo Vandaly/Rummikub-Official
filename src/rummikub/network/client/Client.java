@@ -1,5 +1,7 @@
 package rummikub.network.client;
 
+import rummikub.game.model.ComputerPlayer;
+import rummikub.game.model.Player;
 import rummikub.network.Protocol;
 import rummikub.network.server.ClientHandler;
 
@@ -14,20 +16,25 @@ public class Client implements ClientProtocol,Runnable {
     private String clientName;
     private String features;
     private ClientTUI view;
+    private boolean isComputerPlayer;
+    private ComputerPlayer computerPlayer;
 
     public static void main(String[] args) {
 //        Scanner scanner = new Scanner(System.in);
 //        System.out.println("Welcome to Rummikub! What is your name?");
 //        String name = scanner.nextLine();
+//        System.out.println("Do you want to play as a Computer? (yes/no)");
+//        boolean isComputer = scanner.nextLine().trim().equalsIgnoreCase("yes");
 //        System.out.println("What is the IP you want to connect to?");
 //        String serverIP = scanner.nextLine();
 //        System.out.println("At what port do you want to connect?");
 //        int port = Integer.parseInt(scanner.nextLine());
-        Client client = new Client("localhost",8888,"Jack");
+//        Client client = new Client(serverIP,port,name,isComputer);
+        Client client = new Client("localhost",8888,"Yousef",true);
         new Thread(client).start();
     }
 
-    public Client(String serverIP,int port,String clientName) {
+    public Client(String serverIP,int port,String clientName, boolean isComputerPlayer) {
         try {
             this.socket = new Socket(serverIP, port);
             this.in = new BufferedReader(new InputStreamReader(this.socket.getInputStream()));
@@ -35,15 +42,21 @@ public class Client implements ClientProtocol,Runnable {
             this.clientName = clientName;
             this.features = "";
             this.view = new ClientTUI();
+            this.isComputerPlayer = isComputerPlayer;
+            if(this.isComputerPlayer){
+                this.computerPlayer = new ComputerPlayer(clientName);
+            }
             doHello(clientName,features);
         }catch (IOException e){
             System.out.println("Error connecting to server: "+e.getMessage());
             shutDown();
         }
     }
+
     @Override
     public void run() {
         Thread userInputThread = new Thread(() -> {
+            if(!isComputerPlayer){
             try(BufferedReader consoleReader = new BufferedReader(new InputStreamReader(System.in))){
                 while (!socket.isClosed()){
                     System.out.println("Enter command:");
@@ -53,7 +66,7 @@ public class Client implements ClientProtocol,Runnable {
             } catch (IOException e){
                 System.out.println("Failed to send message to the server "+e.getMessage());
             }
-        });
+        }});
         userInputThread.start();
         try {
             String message;
@@ -114,7 +127,8 @@ public class Client implements ClientProtocol,Runnable {
             case Protocol.SERVER_TURN -> {
                 System.out.println("Handling TURN for: " + parts[1]); // Debugging
                 handleTurn(parts[1]);
-            }            case Protocol.SERVER_BOARD -> handleBoard(parts[1],parts[2],parts[3]);
+            }
+            case Protocol.SERVER_BOARD -> handleBoard(parts[1],parts[2],parts[3]);
             case Protocol.SERVER_ROUND -> handleRound(parts[1]);
             case Protocol.SERVER_ENDGAME -> handleEndGame(parts[1]);
             case Protocol.SERVER_TIMEOUT -> handleTimeOut(parts[1]);
@@ -185,6 +199,10 @@ public class Client implements ClientProtocol,Runnable {
     @Override
     public void handleHand(String handData) {
         view.displayHand(handData);
+        if(isComputerPlayer){
+            view.showMessage("Updating computer player hand!");
+            computerPlayer.updateHand(handData);
+        }
     }
 
     /**
@@ -194,9 +212,14 @@ public class Client implements ClientProtocol,Runnable {
      */
     @Override
     public void handleTurn(String playerName) {
-        String announcement = playerName.equals(clientName) ? "YOUR TURN" : playerName + "'s turn";
-        System.out.println("Turn announcement: " + announcement);
+        String announcement = playerName.equals(clientName) ? "YOUR":playerName;
         view.announceTurn(announcement);
+        if(isComputerPlayer && clientName.equals(playerName)){
+            view.showMessage(clientName + " is making a move...");
+            String moveList = computerPlayer.makeAutomatedMove();
+            view.showMessage("Computer played: "+moveList);
+            doMoves(moveList);
+        }
     }
 
     /**
@@ -209,6 +232,10 @@ public class Client implements ClientProtocol,Runnable {
     @Override
     public void handleBoard(String boardData, String playerName, String movesHistory) {
         view.displayBoardUpdate(boardData,playerName,movesHistory);
+        if(isComputerPlayer){
+            view.showMessage("updating computer player board!");
+            computerPlayer.updateBoard(boardData);
+        }
     }
 
     /**
