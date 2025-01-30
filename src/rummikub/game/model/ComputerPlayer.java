@@ -4,8 +4,7 @@ import rummikub.game.controller.PlayerController;
 import rummikub.game.controller.BoardController;
 import rummikub.network.Protocol;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public class ComputerPlayer extends Player {
     private BoardController boardController;
@@ -21,12 +20,12 @@ public class ComputerPlayer extends Player {
         this.board = new Board();
     }
     public void updateHand(String handData){
-        this.hand.getTiles().clear();
+        super.hand.getTiles().clear();
         handData = handData.replace("[","").replace("]","");
         if(handData.isEmpty()) return;
         String[] tilesString = handData.split(Protocol.LIST_SEPARATOR);
         for(String tileString:tilesString){
-            this.hand.addTile(parseTile(tileString));
+            super.hand.addTile(parseTile(tileString));
         }
     }
     public void updateBoard(String boardData) {
@@ -44,7 +43,6 @@ public class ComputerPlayer extends Player {
             set.assignJokerPlaceHolders();
             this.board.getSets().add(set);
         }
-
     }
     public String makeAutomatedMove(){
         String moves;
@@ -68,7 +66,7 @@ public class ComputerPlayer extends Player {
 
     public Board getBoard(){return this.board;}
     public String playInitialMeld() {
-        List<Tile> hand = this.getHand().getTiles();
+        List<Tile> hand = super.getHand().getTiles();
         for (int i = 0; i < hand.size(); i++) {
             for (int j = i + 1; j < hand.size(); j++) {
                 for (int k = j + 1; k < hand.size(); k++) {
@@ -77,15 +75,16 @@ public class ComputerPlayer extends Player {
                     if (newSet.isValid() && calculateSetPoints(newSet) >= 30) {
                         this.setPlayedInitialMeld(true);
                         int setIndex = this.board.getSets().size();
-                        return toProtocolFormatPlace(newSet,setIndex);
+                        return toProtocolFormatPlace(newSet, setIndex);
                     }
                 }
             }
         }
         return null;
     }
+
     private String playSetsFromHand(){
-        List<Tile> hand = this.hand.getTiles();
+        List<Tile> hand = super.hand.getTiles();
         for (int i = 0; i < hand.size(); i++) {
             for (int j = i + 1; j < hand.size(); j++) {
                 for (int k = j + 1; k < hand.size(); k++) {
@@ -165,6 +164,7 @@ public class ComputerPlayer extends Player {
 
     public boolean playInitialMeld(Board board) {
         List<Tile> hand = new ArrayList<>(this.getHand().getTiles());
+        HashSet<Set> visitedSets = new HashSet<>();
         for (int i = 0; i < hand.size(); i++) {
             for (int j = i + 1; j < hand.size(); j++) {
                 for (int k = j + 1; k < hand.size(); k++) {
@@ -172,9 +172,9 @@ public class ComputerPlayer extends Player {
                     Set newSet = new Set(potentialSet);
                     if (newSet.isValid() && calculateSetPoints(newSet) >= 30) {
                         board.addSets(List.of(newSet));
-                        playerController.removeTilesFromHand(this, potentialSet);
-                        this.setPlayedInitialMeld(true);
-                        return true;
+                            playerController.removeTilesFromHand(this, potentialSet);
+                            this.setPlayedInitialMeld(true);
+                            return true;
                     }
                 }
             }

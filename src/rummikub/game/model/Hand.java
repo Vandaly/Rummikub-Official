@@ -20,7 +20,7 @@ public class Hand implements Iterable<Tile>{
     }
 
     public List<Tile> getTiles() {
-        return new ArrayList<>(tiles);
+        return tiles;
     }
 
     public boolean isEmpty() {

@@ -19,9 +19,9 @@ public class Set {
     }
 
     public boolean isValid() {
-        System.out.println("The tiles being tested are: "+tiles);
+//        System.out.println("The tiles being tested are: "+tiles);
         if (tiles.size() < 3) {
-            System.out.println("Set is invalid: Less than 3 tiles.");
+//            System.out.println("Set is invalid: Less than 3 tiles.");
             return false;
         }
         if(tiles.size() == 3 && tiles.stream().filter(tile -> tile instanceof Joker).count() == 2){
@@ -31,17 +31,17 @@ public class Set {
 //        System.out.println(this.getTiles().get(0).getColor()+ " "+this.getTiles().get(0).getNumber()+"\n"+this.getTiles().get(3).getColor()+" "+this.getTiles().get(3).getNumber());
         boolean validRun = isRun(tiles);
         if (validRun) {
-            System.out.println("Set is a valid run.");
-            System.out.println(tiles);
+//            System.out.println("Set is a valid run.");
+//            System.out.println(tiles);
             return true;
         }
         boolean validGroup = isGroup(tiles);
         if (validGroup) {
-            System.out.println("Set is a valid group.");
-            System.out.println(tiles);
+//            System.out.println("Set is a valid group.");
+//            System.out.println(tiles);
             return true;
         }
-        System.out.println("Set is invalid: Not a run or group.");
+//        System.out.println("Set is invalid: Not a run or group.");
         return false;
     }
     public boolean isRun(List<Tile> tiles) {
@@ -49,13 +49,13 @@ public class Set {
             return false;
         }
         if (tiles.stream().anyMatch(tile -> !tile.getColor().equals(tiles.get(0).getColor()))) {
-            System.out.println("Invalid run: Mixed colors.");
+//            System.out.println("Invalid run: Mixed colors.");
             return false;
         }
         for (int i = 0; i < tiles.size() - 1; i++) {
             int diff = tiles.get(i + 1).getNumber() - tiles.get(i).getNumber() - 1;
             if (diff != 0) {
-                System.out.println("Invalid run: not a sequence of numbers");
+//                System.out.println("Invalid run: not a sequence of numbers");
                 return false;
             }
         }
@@ -63,18 +63,18 @@ public class Set {
     }
     public boolean isGroup(List<Tile> tiles) {
         if (tiles.size() > 4){
-            System.out.println("Invalid group: A group cannot have more than 4 tiles");
+//            System.out.println("Invalid group: A group cannot have more than 4 tiles");
             return false;
         }
         List<Tile> nonJokers = tiles.stream().filter(tile -> !(tile instanceof Joker)).toList();
         if(tiles.stream().anyMatch(tile -> tile.getNumber() != tiles.get(0).getNumber())){
-            System.out.println("Invalid group: Numbers do not match.");
+//            System.out.println("Invalid group: Numbers do not match.");
             return false;
         }
         java.util.Set<String> colors = new java.util.HashSet<>();
         for (Tile tile : tiles) {
             if (!colors.add(tile.getColor())) {
-                System.out.println("Invalid group: Duplicate color detected - " + tile.getColor());
+//                System.out.println("Invalid group: Duplicate color detected - " + tile.getColor());
                 return false;
             }
         }

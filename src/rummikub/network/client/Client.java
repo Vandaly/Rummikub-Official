@@ -30,7 +30,7 @@ public class Client implements ClientProtocol,Runnable {
 //        System.out.println("At what port do you want to connect?");
 //        int port = Integer.parseInt(scanner.nextLine());
 //        Client client = new Client(serverIP,port,name,isComputer);
-        Client client = new Client("localhost",8888,"Jack",false);
+        Client client = new Client("localhost",8888,"Jack",true);
         new Thread(client).start();
     }
 
