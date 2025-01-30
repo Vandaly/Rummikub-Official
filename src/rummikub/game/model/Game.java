@@ -1,11 +1,11 @@
 package rummikub.game.model;
 
-import rummikub.game.controller.BoardController;
-
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * Represents a Rummikub game, managing players, the board, and the deck.
+ */
 public class Game {
     private List<Player> players;
     private Board board;
@@ -13,6 +13,12 @@ public class Game {
     private Player currentPlayer;
     private int currentPlayerIndex;
 
+    /**
+     * Constructs a new game with the given players.
+     * Initializes the board, deck, and sets the starting player index.
+     *
+     * @param players The list of players participating in the game.
+     */
     public Game(List<Player> players) {
         this.players = players;
         this.board = new Board();
@@ -21,23 +27,37 @@ public class Game {
         //this.currentPlayer = players.get(currentPlayerIndex);
     }
 
-
+    /**
+     * Gets the list of players in the game.
+     *
+     * @return The list of players.
+     */
     public List<Player> getPlayers() {
         return players;
 
     }
 
+    /**
+     * Gets the game board.
+     *
+     * @return The {Board} used in the game.
+     */
     public Board getBoard() {
         return board;
-
     }
 
+    /**
+     * Gets the deck of tiles.
+     *
+     * @return The {Deck} used in the game.
+     */
     public Deck getDeck() {
         return deck;
-
     }
 
-
+    /**
+     * Sets up the game by shuffling the deck and dealing 14 tiles to each player.
+     */
     public void setupGame() {
         deck.shuffle();
 
@@ -49,15 +69,21 @@ public class Game {
 
         }
 
-
         System.out.println("Game setup complete! Each player has been dealt 14 tiles.");
     }
 
+    /**
+     * Starts the game and announces the current player.
+     */
     public void startGame() {
         System.out.println("Game has started!");
         System.out.println("Current player: " + currentPlayer.getName());
     }
 
+    /**
+     * Ends the game and determines the winner.
+     * The winner is the player with the least number of tiles remaining.
+     */
     public void endGame() {
         System.out.println("Game Over!");
 
@@ -72,6 +98,12 @@ public class Game {
         }
     }
 
+    /**
+     * Checks if the game is over.
+     * The game ends when a player has emptied their hand or the deck is empty.
+     *
+     * @return true if the game is over, otherwise false.
+     */
     public boolean isGameOver() {
         for (Player player : players) {
             if (player.getHand().getTiles().isEmpty()) {

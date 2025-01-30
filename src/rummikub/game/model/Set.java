@@ -3,21 +3,43 @@ package rummikub.game.model;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Represents a set of tiles in the Rummikub game.
+ * A set can either be a valid run (same color, consecutive numbers) or a valid group (same number, different colors).
+ */
 public class Set {
     private List<Tile> tiles;
 
+    /**
+     * Creates an empty set.
+     */
     public Set() {
         this.tiles = new ArrayList<>();
     }
 
+    /**
+     * Creates a set with an initial list of tiles.
+     *
+     * @param initialTiles The initial tiles for the set.
+     */
     public Set(List<Tile> initialTiles) {
         this.tiles = new ArrayList<>(initialTiles);
     }
 
+    /**
+     * Returns the tiles in the set.
+     *
+     * @return The list of tiles in this set.
+     */
     public List<Tile> getTiles() {
         return tiles;
     }
 
+    /**
+     * Checks if the set is valid (either a valid run or a valid group).
+     *
+     * @return {@code true} if the set is valid, {@code false} otherwise.
+     */
     public boolean isValid() {
         System.out.println("The tiles being tested are: "+tiles);
         if (tiles.size() < 3) {
@@ -44,6 +66,13 @@ public class Set {
         System.out.println("Set is invalid: Not a run or group.");
         return false;
     }
+
+    /**
+     * Checks if a set of tiles forms a valid run.
+     *
+     * @param tiles The list of tiles to check.
+     * @return {@code true} if the tiles form a valid run, {@code false} otherwise.
+     */
     public boolean isRun(List<Tile> tiles) {
         if(tiles.size() > 13){
             return false;
@@ -61,6 +90,13 @@ public class Set {
         }
         return true;
     }
+
+    /**
+     * Checks if a set of tiles forms a valid group.
+     *
+     * @param tiles The list of tiles to check.
+     * @return {@code true} if the tiles form a valid group, {@code false} otherwise.
+     */
     public boolean isGroup(List<Tile> tiles) {
         if (tiles.size() > 4){
             System.out.println("Invalid group: A group cannot have more than 4 tiles");
@@ -80,6 +116,13 @@ public class Set {
         }
         return true;
     }
+
+    /**
+     * Splits the set into two sets at the given tile.
+     *
+     * @param tile The tile at which to split the set.
+     * @return A list containing the two resulting sets.
+     */
     public List<Set> splitSet(Tile tile){
         List<Tile> originalTiles = this.getTiles();
         int splitIndex = originalTiles.indexOf(tile);
@@ -94,7 +137,12 @@ public class Set {
         return List.of(firstSet,secondSet);
     }
 
-
+    /**
+     * Checks if a tile can be added to this set.
+     *
+     * @param tile The tile to check.
+     * @return {@code true} if the tile can be added, {@code false} otherwise.
+     */
     public boolean canAddTile(Tile tile) {
         if (tiles.isEmpty()) {
             return true;
@@ -109,6 +157,12 @@ public class Set {
         return false;
     }
 
+    /**
+     * Adds a tile to this set if valid.
+     *
+     * @param tile The tile to add.
+     * @throws IllegalArgumentException if the tile cannot be added.
+     */
     public void addTile(Tile tile) {
         if (canAddTile(tile)) {
             tiles.add(tile);
@@ -119,12 +173,17 @@ public class Set {
         }
     }
 
+
     private boolean canAddToGroup(Tile tile) {
         if (tiles.stream().anyMatch(t -> t.getColor().equals(tile.getColor()))) {
             return false;
         }
         return tile.getNumber() == tiles.get(0).getNumber();
     }
+
+    /**
+     * Assigns placeholder values for Joker tiles in the set.
+     */
     public void assignJokerPlaceHolders(){
         for(int i = 0; i < this.tiles.size();i++){
             Tile currentTile = this.tiles.get(i);
@@ -135,6 +194,13 @@ public class Set {
             }
         }
     }
+
+    /**
+     * Determines the placeholder values for a Joker at a given index.
+     *
+     * @param jokerIndex The index of the Joker in the set.
+     * @return A list of placeholder tiles representing the Joker's value.
+     */
     public List<Tile> determinePlaceHolder(int jokerIndex){
         List<Integer> nonJokerNumbers = this.tiles.stream().filter(tile -> !(tile instanceof Joker)).map(Tile::getNumber).toList();
         List<String> nonJokerColors = this.tiles.stream().map(Tile::getColor).toList();
