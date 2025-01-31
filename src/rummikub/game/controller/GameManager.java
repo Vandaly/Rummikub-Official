@@ -370,11 +370,16 @@ public class GameManager {
      */
     public String executeMoves(String[] moveList,Player player){
         String success = "1";
+        String deckEmpty = "0";
         if(!isPlayerTurn(player)){
             System.out.println("Not your turn");
             return Protocol.INVALID_ILLEGAL_ACTION;
         }
         if(moveList[0].equals("[]")) {
+            if(game.getDeck().isEmpty()){
+                game.incrementSkipCount();
+                return deckEmpty;
+            }
             System.out.println(moveList);
             playerController.drawTile(player,game.getDeck());
             return success;

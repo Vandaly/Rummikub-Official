@@ -36,7 +36,7 @@ public class Client implements ClientProtocol,Runnable {
 //        System.out.println("At what port do you want to connect?");
 //        int port = Integer.parseInt(scanner.nextLine());
 //        Client client = new Client(serverIP,port,name,isComputer);
-        Client client = new Client("localhost",8888,"MAAAA",true);
+        Client client = new Client("localhost",8888,"Yousef",true);
         new Thread(client).start();
     }
 
@@ -416,6 +416,9 @@ public class Client implements ClientProtocol,Runnable {
     @Override
     public void doPlayAgain(String response) {
         response = response.trim().toUpperCase(); // Ensure consistency
+        if(isComputerPlayer){
+            computerPlayer.resetComputerPlayer();
+        }
         System.out.println("Sending PLAYAGAIN response: " + response); // Debugging
         sendMessage(Protocol.CLIENT_PLAYAGAIN + Protocol.COMMAND_SEPARATOR + response);
     }

@@ -44,6 +44,7 @@ public class Set {
 //        System.out.println("The tiles being tested are: "+tiles);
         if (tiles.size() < 3) {
 //            System.out.println("Set is invalid: Less than 3 tiles.");
+            System.out.println("Invalid less than 3: "+tiles);
             return false;
         }
         if(tiles.size() == 3 && tiles.stream().filter(tile -> tile instanceof Joker).count() == 2){
@@ -64,6 +65,7 @@ public class Set {
             return true;
         }
 //        System.out.println("Set is invalid: Not a run or group.");
+        System.out.println("Invalid: "+tiles);
         return false;
     }
 
@@ -217,7 +219,7 @@ public class Set {
      */
     public List<Tile> determinePlaceHolder(int jokerIndex){
         List<Integer> nonJokerNumbers = this.tiles.stream().filter(tile -> !(tile instanceof Joker)).map(Tile::getNumber).toList();
-        List<String> nonJokerColors = this.tiles.stream().map(Tile::getColor).toList();
+        List<String> nonJokerColors = this.tiles.stream().filter(tile -> !(tile instanceof Joker)).map(Tile::getColor).toList();
         boolean isGroup = nonJokerNumbers.stream().allMatch(number -> number.equals(nonJokerNumbers.get(0)));
         List<String> availableColors = new ArrayList<>(List.of("RED","BLUE","YELLOW","BLACK").stream().filter(color -> !nonJokerColors.contains(color)).toList());
         if(availableColors.isEmpty()){

@@ -58,7 +58,7 @@ public class TUI {
         System.out.println("Game started!");
 
         // Game loop
-        while (!game.isGameOver()) {
+        while (!game.isRoundOver()) {
             gameManager.nextTurn();
         }
 

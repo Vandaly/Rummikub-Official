@@ -166,4 +166,15 @@ public class SetTest {
         assertTrue(run.canAddTile(new Tile(5, "RED")));
         assertFalse(run.canAddTile(new Tile(6, "BLUE")));
     }
+    @Test
+    public void testValidGroupWithJoker() {
+        Set group = new Set(Arrays.asList(
+                new Tile(3, "YELLOW"),
+                new Joker(),
+                new Tile(3, "BLACK"),
+                new Tile(3,"RED")
+        ));
+        group.assignJokerPlaceHolders();
+        assertTrue(group.isValid());
+    }
 }

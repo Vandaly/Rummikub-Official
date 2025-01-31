@@ -124,10 +124,10 @@ public class ComputerPlayer extends Player {
         if (moves != null) {
             return moves;
         }
-//        moves = playTilesToBoardSets();
-//        if(moves != null){
-//            return moves;
-//        }
+        moves = playTilesToBoardSets();
+        if(moves != null){
+            return moves;
+        }
         return "[]";
     }
 

@@ -266,7 +266,11 @@ public class Server implements ServerProtocol, Runnable {
      * @param moveList The list of moves made by the player in their turn.
      */
     @Override
-    public void handleMoves(String moveList, ClientHandler clientHandler) {
+    public synchronized void handleMoves(String moveList, ClientHandler clientHandler) {
+        if(!gameStarted){
+            doInvalid(Protocol.INVALID_UNKNOWN_COMMAND,clientHandler);
+            return;
+        }
         System.out.println("Received moveList: " + moveList);
         Player player = clientHandler.getPlayer();
         String[] moves = moveList.equals("[]") ? new String[]{"[]"} : moveList.substring(1, moveList.length() - 1).split("\\],\\[");
@@ -276,13 +280,13 @@ public class Server implements ServerProtocol, Runnable {
             return;
         }
         String response = gameManager.executeMoves(moves, player);
-        if (gameManager.getGame().isGameOver()) {
-
-            String scores = gameManager.getGame().calculateScores();
-            System.out.println(scores);
-            doRound(scores);
-            doEndGame(gameManager.getGame().getWinner().getName());
-            return;
+        if(response.equals("0")){
+            doHand(clientHandler);
+            doBoard(gameManager.getBoard().toProtocolFormat(), player.getName(), "[]");
+            System.out.println(player.getName() + " skipped turn because deck is empty");
+            System.out.println(gameManager.getBoard().getSets().toString());
+            System.out.println(gameManager.getBoard().toProtocolFormat());
+            advanceTurn();
         }
         if (response.equals("1")) {
             doHand(clientHandler);
@@ -294,6 +298,15 @@ public class Server implements ServerProtocol, Runnable {
         } else {
             System.out.println(gameManager.getBoard().toProtocolFormat());
             doInvalid(response, clientHandler);
+        }
+        if (gameManager.getGame().isRoundOver()) {
+            String scores = gameManager.getGame().calculateScores();
+            System.out.println(scores);
+            doRound(scores);
+            gameManager.getGame().incrementSkipCount();
+            if(gameManager.getGame().isGameOver()){
+                doEndGame(gameManager.getGame().getGameWinner());
+            }
         }
     }
 
@@ -464,8 +477,6 @@ public class Server implements ServerProtocol, Runnable {
         }
         Game game = new Game(players);
         game.resetGame();
-
-
 //        if (clientHandler.getPlayer().isComputerPlayer()) { //  Check Client, not ClientHandler
 //            ((ComputerPlayer) player).setGameManager(gameManager);
 //            System.out.println(" GameManager assigned to ComputerPlayer: " + player.getName());
@@ -477,11 +488,9 @@ public class Server implements ServerProtocol, Runnable {
 //    }
         gameManager = new GameManager(game, new Board(), new Deck(), players);
         gameManager.resetAllPlayers();
-
         readyPlayers.clear();
         readyCount.set(0);
         gameStarted = true;
-
         for (ClientHandler clientHandler : clients) {
             clientHandler.sendResponse(Protocol.SERVER_START);
         }
@@ -558,6 +567,7 @@ public class Server implements ServerProtocol, Runnable {
     public void doRound(String playerScores) {
         gameManager.getGame().endRound();
         System.out.println("Round ended, asking players if they want another...");
+        gameStarted = false;
 
         String message = Protocol.SERVER_ROUND + Protocol.COMMAND_SEPARATOR + playerScores;
         for (ClientHandler clientHandler : clients) {
@@ -573,7 +583,9 @@ public class Server implements ServerProtocol, Runnable {
      */
     @Override
     public void doEndGame(String winner) {
-
+        for(ClientHandler clientHandler:clients){
+            clientHandler.sendResponse(Protocol.SERVER_ENDGAME+Protocol.COMMAND_SEPARATOR+winner);
+        }
     }
 
 

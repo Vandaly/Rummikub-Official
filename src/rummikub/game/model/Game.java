@@ -1,15 +1,19 @@
 package rummikub.game.model;
 
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Represents a Rummikub game, managing players, the board, and the deck.
  */
 public class Game {
+    private final int NUMBER_OF_ROUNDS = 3;
     private List<Player> players;
+    private Map<Player,Integer> roundsWonPlayer;
+    private int roundCount;
     private Board board;
     private Deck deck;
+    private int roundSkipCount;
     private Player currentPlayer;
     private int currentPlayerIndex;
 
@@ -24,6 +28,13 @@ public class Game {
         this.board = new Board();
         this.deck = new Deck();
         this.currentPlayerIndex = 0;
+        this.roundsWonPlayer = new HashMap<>();
+        this.roundSkipCount = 0;
+        this.roundCount = 0;
+        for(Player player:players){
+            this.roundsWonPlayer.put(player,0);
+        }
+
         //this.currentPlayer = players.get(currentPlayerIndex);
     }
 
@@ -104,7 +115,7 @@ public class Game {
      *
      * @return true if the game is over, otherwise false.
      */
-    public boolean isGameOver() {
+    public boolean isRoundOver() {
         for (Player player : players) {
             if (player.getHand().getTiles().isEmpty()) {
                 System.out.println(player.getName() + " has won by emptying their hand!");
@@ -112,12 +123,44 @@ public class Game {
             }
         }
 
-        if (deck.isEmpty()) {
-            System.out.println("The deck is empty. Calculating scores...");
+        if (this.roundSkipCount == players.size()) {
+            roundSkipCount = 0;
             return true;
         }
-
         return false;
+    }
+    public boolean isGameOver(){
+        if(roundSkipCount == NUMBER_OF_ROUNDS){
+            return true;
+        }
+        return false;
+    }
+    public String getGameWinner(){
+        int maxWins = Collections.max(roundsWonPlayer.values());
+        List<Player> topPlayers = new ArrayList<>();
+        for (Map.Entry<Player, Integer> entry : roundsWonPlayer.entrySet()) {
+            if (entry.getValue() == maxWins) {
+                topPlayers.add(entry.getKey());
+            }
+        }
+        if (topPlayers.size() == 1) {
+            return topPlayers.get(0).getName();
+        }
+        Player winner = topPlayers.get(0);
+        int highestScore = winner.getScore();
+        for (Player player : topPlayers) {
+            if (player.getScore() > highestScore) {
+                highestScore = player.getScore();
+                winner = player;
+            }
+        }
+        return winner.getName();
+    }
+    public void incrementRoundCount(){
+        roundCount += 1;
+    }
+    public void incrementSkipCount(){
+        this.roundSkipCount += 1;
     }
 
 
@@ -128,25 +171,35 @@ public class Game {
      */
     public String calculateScores() {
         StringBuilder scores = new StringBuilder("[");
-
         System.out.println("---- Calculating Scores ----");
-
+        Player winner = null;
+        int totalPoints = 0;
+        Map<Player,Integer> playerScores = new HashMap<>();
         for (Player player : players) {
-            int playerScore = player.getScore(player); // Get score based on hand
-            player.setScore(playerScore); // ✅ Explicitly update the player's score!
-
-            System.out.println("Updating score for " + player.getName() + ": " + playerScore);
-
-            scores.append(player.getName()).append(",").append(playerScore).append(",");
+            if (player.getHand().getTiles().isEmpty()) {
+                winner = player;
+                break;
+            }
         }
-
-        if (scores.length() > 1) {
-            scores.setLength(scores.length() - 1); // Remove trailing comma
+        if(winner == null){
+            winner = getRoundWinner();
         }
-        scores.append("]");
-
-        System.out.println("Final Scores: " + scores.toString());
-        return scores.toString();
+        for (Player player:players){
+            int score = player.calculateScore();
+            if(!player.equals(winner)){
+                player.setScore(-score);
+                totalPoints += score;
+            }
+            playerScores.put(player,-score);
+        }
+        winner.setScore(totalPoints);
+        playerScores.put(winner, totalPoints);
+        roundsWonPlayer.put(winner,roundsWonPlayer.get(winner)+1);
+        System.out.println("Winner: " + winner.getName() + " receives " + totalPoints + " points.");
+        System.out.println("Final Scores: " + scores);
+        return playerScores.entrySet().stream()
+                .map(entry -> "[" + entry.getKey().getName() + "," + entry.getValue() + "]")
+                .collect(Collectors.joining(","));
     }
 
 
@@ -155,9 +208,9 @@ public class Game {
      *
      * @return The player who won the game.
      */
-    public Player getWinner() {
+    public Player getRoundWinner() {
         return players.stream()
-                .min(Comparator.comparingInt(p -> p.getHand().getTiles().size()))
+                .min(Comparator.comparingInt(p -> p.calculateScore()))
                 .orElse(null);
     }
 

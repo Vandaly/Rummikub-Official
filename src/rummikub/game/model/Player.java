@@ -43,6 +43,7 @@ public abstract class Player {
     public Hand getHand() {
         return hand;
     }
+    public int getScore(){return this.score;}
 
     /**
      * Gets the player's current score.
@@ -55,18 +56,13 @@ public abstract class Player {
      *
      * @return The total score based on tile values.
      */
-    public int getScore(Player player) {
-        int score = 0;
+    public int calculateScore() {
         System.out.println("Calculating score for player: " + this.getName()); // Debugging output
-
-
         System.out.println("DEBUG: " + this.getName() + "'s hand contains: " + getHand().getTiles());
-
         if (getHand().getTiles().isEmpty()) {
             System.out.println(this.getName() + "'s hand is EMPTY!");
             return 0;
         }
-
         for (Tile tile : getHand().getTiles()) {
             System.out.println("Tile: " + tile + ", Value: " + tile.getNumber());  // Debugging output
             if (tile instanceof Joker) {
@@ -75,7 +71,6 @@ public abstract class Player {
                 score += tile.getNumber();
             }
         }
-
         System.out.println("Final score for " + this.getName() + ": " + score);
         return score;
     }
@@ -90,7 +85,7 @@ public abstract class Player {
 
     public void setScore(int score) {
         System.out.println("Setting score for " + this.getName() + " to: " + score);
-        this.score = score;
+        this.score += score;
     }
 
 
