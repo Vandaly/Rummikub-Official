@@ -57,6 +57,40 @@ public class GameManager {
         this.boardController = new BoardController(board);
         this.playerController = new PlayerController();
     }
+    /**
+     * Resets all players for a new round.
+     * - Clears hands
+     * - Resets scores
+     * - Resets board for ComputerPlayers
+     */
+
+    public void resetAllPlayers() {
+        System.out.println("🔄 Resetting all players for a new round...");
+
+        for (Player player : players) {
+            System.out.println("🔄 Resetting player: " + player.getName());
+
+            if (player instanceof ComputerPlayer) {
+                ((ComputerPlayer) player).resetComputerPlayer(); // ✅ Call hard reset for CP
+            } else {
+                // ✅ Reset human players
+                player.setHand(new Hand(new ArrayList<>()));
+                player.setScore(0);
+                player.setPlayedInitialMeld(false);
+                System.out.println("🛠 Hand reset: " + player.getHand().getTiles());
+            }
+        }
+
+        // ✅ Reset the game board
+        board.getSets().clear();
+        System.out.println("🛠 Game board reset!");
+
+        // ✅ Reset the deck (optional)
+        deck.shuffle();
+        System.out.println("🃏 Deck shuffled!");
+    }
+
+
 
     /**
      * Retrieves the game instance.

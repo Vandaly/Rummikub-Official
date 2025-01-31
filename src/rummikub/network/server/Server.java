@@ -128,6 +128,7 @@ public class Server implements ServerProtocol, Runnable {
                             tempOut.write(response);
                             tempOut.newLine();
                             tempOut.flush();
+                            boolean isComputer = clientName.startsWith("AI") || clientName.toLowerCase().contains("bot");
                             ClientHandler clientHandler = new ClientHandler(clientSocket, this, clientName);
 //                            Player player = new HumanPlayer(clientName);
 //                            gameManager.addPlayer(player);
@@ -401,7 +402,7 @@ public class Server implements ServerProtocol, Runnable {
         if (playAgainVotes + playAgainNoVotes == clients.size()) {
             if (playAgainVotes > playAgainNoVotes) {
                 System.out.println("All players agreed, starting a new round!");
-                doStart(); // Start new round
+                doStart();
             } else {
                 System.out.println("Players decided to stop playing.");
                 for (ClientHandler client : clients) {
@@ -461,11 +462,21 @@ public class Server implements ServerProtocol, Runnable {
         for (ClientHandler clientHandler : clients) {
             players.add(clientHandler.getPlayer());
         }
-
         Game game = new Game(players);
         game.resetGame();
 
+
+//        if (clientHandler.getPlayer().isComputerPlayer()) { //  Check Client, not ClientHandler
+//            ((ComputerPlayer) player).setGameManager(gameManager);
+//            System.out.println(" GameManager assigned to ComputerPlayer: " + player.getName());
+//        } else {
+//            System.out.println(" Skipping non-ComputerPlayer: " + player.getName());
+//
+//
+//        players.add(player);
+//    }
         gameManager = new GameManager(game, new Board(), new Deck(), players);
+        gameManager.resetAllPlayers();
 
         readyPlayers.clear();
         readyCount.set(0);
@@ -473,7 +484,6 @@ public class Server implements ServerProtocol, Runnable {
 
         for (ClientHandler clientHandler : clients) {
             clientHandler.sendResponse(Protocol.SERVER_START);
-            doHand(clientHandler);
         }
 
         Player firstPlayer = gameManager.getPlayers().get(0);
