@@ -31,7 +31,6 @@ public class ClientHandler implements Runnable{
             this.socket = socket;
             this.server = server;
             this.clientName = clientName;
-            this.player=new HumanPlayer(clientName);
             in = new BufferedReader(new InputStreamReader(this.socket.getInputStream()));
             out = new BufferedWriter(new OutputStreamWriter(this.socket.getOutputStream()));
         } catch (IOException e) {
@@ -39,6 +38,7 @@ public class ClientHandler implements Runnable{
             shutDown();
         }
     }
+
 
     /**
      * Gets the player associated with this client.
@@ -48,6 +48,7 @@ public class ClientHandler implements Runnable{
     public Player getPlayer() {
         return this.player;
     }
+    public void setPlayer(HumanPlayer humanPlayer){this.player = humanPlayer;}
 
     /**
      * Listens for incoming messages from the client and processes them.

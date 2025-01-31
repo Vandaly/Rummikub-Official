@@ -472,7 +472,9 @@ public class Server implements ServerProtocol, Runnable {
 
         List<Player> players = new ArrayList<>();
         for (ClientHandler clientHandler : clients) {
-            players.add(new HumanPlayer(clientHandler.getClientName()));
+            HumanPlayer humanPlayer = new HumanPlayer(clientHandler.getClientName());
+            players.add(humanPlayer);
+            clientHandler.setPlayer(humanPlayer);
         }
         Deck deck = new Deck();
         Board board = new Board();
@@ -487,12 +489,14 @@ public class Server implements ServerProtocol, Runnable {
 //        players.add(player);
 //    }
         gameManager = new GameManager(board, deck, players);
+        gameManager.getGame().setupGame();
 //        gameManager.resetAllPlayers();
         readyPlayers.clear();
         readyCount.set(0);
         gameStarted = true;
         for (ClientHandler clientHandler : clients) {
             clientHandler.sendResponse(Protocol.SERVER_START);
+            doHand(clientHandler);
         }
 
         Player firstPlayer = gameManager.getPlayers().get(0);
