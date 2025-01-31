@@ -457,31 +457,25 @@ public class Server implements ServerProtocol, Runnable {
     public void doStart() {
         System.out.println("Starting the game with " + readyPlayers.size() + " players...");
 
-        // Create a list of players
         List<Player> players = new ArrayList<>();
         for (ClientHandler clientHandler : clients) {
             players.add(clientHandler.getPlayer());
         }
 
-        // Initialize and reset the game state
         Game game = new Game(players);
-        game.resetGame(); // Ensure the board, deck, and hands are reset
-        game.setupGame(); // Deal new tiles to players
+        game.resetGame();
 
         gameManager = new GameManager(game, new Board(), new Deck(), players);
 
-        // Clear ready players list and reset count
         readyPlayers.clear();
         readyCount.set(0);
         gameStarted = true;
 
-        // Notify all players that the game is starting and send their new hands
         for (ClientHandler clientHandler : clients) {
             clientHandler.sendResponse(Protocol.SERVER_START);
             doHand(clientHandler);
         }
 
-        // Set first player's turn
         Player firstPlayer = gameManager.getPlayers().get(0);
         System.out.println("First turn for: " + firstPlayer.getName());
         doTurn(firstPlayer.getName());
