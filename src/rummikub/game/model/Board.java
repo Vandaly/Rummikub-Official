@@ -157,4 +157,10 @@ public class Board {
     public void removeSet(Set set) {
         sets.remove(set);
     }
+
+    public void clearBoard() {
+        sets.clear(); // Assuming 'sets' is the list storing tile groups on the board
+        System.out.println("Board has been cleared.");
+    }
+
 }

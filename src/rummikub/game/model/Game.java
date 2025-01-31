@@ -162,4 +162,33 @@ public class Game {
     }
 
 
+    public void endRound() {
+
+    }
+
+    public void resetGame() {
+        System.out.println("Resetting game state for new round...");
+
+        // Clear the board
+        board.clearBoard();
+
+        // Reset deck
+        deck = new Deck();
+        deck.shuffle();
+
+        // Clear each player's hand and deal new tiles
+        for (Player player : players) {
+            player.getHand().clearHand(); // Remove old tiles
+
+            // Deal 14 new tiles
+            for (int i = 0; i < 14; i++) {
+                Tile tile = deck.drawTile();
+                player.getHand().addTile(tile);
+            }
+        }
+
+        // Reset current player index to the first player
+        currentPlayerIndex = 0;
+    }
+
 }

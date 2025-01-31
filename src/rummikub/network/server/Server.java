@@ -12,7 +12,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-public class Server implements ServerProtocol,Runnable{
+public class Server implements ServerProtocol, Runnable {
     private ServerSocket serverSocket;
     private List<ClientHandler> clients;
     private GameManager gameManager;
@@ -56,8 +56,8 @@ public class Server implements ServerProtocol,Runnable{
             this.clients = new ArrayList<>();
             this.gameManager = null;
             this.currentPlayer = null;
-            System.out.println("Server started on port: "+port);
-        }catch (IOException e){
+            System.out.println("Server started on port: " + port);
+        } catch (IOException e) {
             System.out.println("Error starting server: " + e.getMessage());
         }
     }
@@ -108,7 +108,7 @@ public class Server implements ServerProtocol,Runnable{
                 boolean clientAccepted = false;
                 try {
                     String message = tempIn.readLine();
-                    System.out.println("Client message: "+message);
+                    System.out.println("Client message: " + message);
                     if (message != null && message.startsWith(Protocol.CLIENT_HELLO)) {
                         String[] parts = Protocol.decodeArgs(message);
                         if (parts.length < 2) {
@@ -131,7 +131,7 @@ public class Server implements ServerProtocol,Runnable{
                             ClientHandler clientHandler = new ClientHandler(clientSocket, this, clientName);
 //                            Player player = new HumanPlayer(clientName);
 //                            gameManager.addPlayer(player);
-                            synchronized (clients){
+                            synchronized (clients) {
                                 clients.add(clientHandler);
                             }
                             Thread clientThread = new Thread(clientHandler);
@@ -147,16 +147,16 @@ public class Server implements ServerProtocol,Runnable{
                         tempOut.newLine();
                         tempOut.flush();
                     }
-                }finally {
-                    if(!clientAccepted) {
+                } finally {
+                    if (!clientAccepted) {
                         clientSocket.close();
                         tempIn.close();
                         tempOut.close();
                     }
                 }
             }
-        }catch (IOException e){
-            System.out.println("Error accepting client connection: " +e.getMessage());
+        } catch (IOException e) {
+            System.out.println("Error accepting client connection: " + e.getMessage());
         }
     }
 
@@ -165,7 +165,7 @@ public class Server implements ServerProtocol,Runnable{
      *
      * @param clientHandler The {ClientHandler} instance representing the client to be removed.
      */
-    public void removeClient(ClientHandler clientHandler){
+    public void removeClient(ClientHandler clientHandler) {
         this.clients.remove(clientHandler);
     }
 
@@ -178,15 +178,15 @@ public class Server implements ServerProtocol,Runnable{
      */
     @Override
     public String handleHello(String playerName, String features) {
-        if(!Protocol.isValidName(playerName) || clients.stream().anyMatch(clientHandler -> clientHandler.getClientName().equals(playerName))) {
+        if (!Protocol.isValidName(playerName) || clients.stream().anyMatch(clientHandler -> clientHandler.getClientName().equals(playerName))) {
             return Protocol.SERVER_ERROR + Protocol.COMMAND_SEPARATOR + Protocol.ERROR_INVALID_NAME;
         }
         String playerNames = clients.stream().map(ClientHandler::getClientName).collect(Collectors.joining(Protocol.LIST_SEPARATOR));
-        if(!playerNames.isEmpty()){
-            playerNames+=Protocol.LIST_SEPARATOR;
+        if (!playerNames.isEmpty()) {
+            playerNames += Protocol.LIST_SEPARATOR;
         }
-        playerNames+=playerName;
-        return doHello(playerNames,features);
+        playerNames += playerName;
+        return doHello(playerNames, features);
     }
 
     /**
@@ -268,13 +268,13 @@ public class Server implements ServerProtocol,Runnable{
     public void handleMoves(String moveList, ClientHandler clientHandler) {
         System.out.println("Received moveList: " + moveList);
         Player player = clientHandler.getPlayer();
-        String[] moves = moveList.equals("[]") ? new String[] {"[]"}:moveList.substring(1,moveList.length()-1).split("\\],\\[");
+        String[] moves = moveList.equals("[]") ? new String[]{"[]"} : moveList.substring(1, moveList.length() - 1).split("\\],\\[");
         System.out.println(moves.toString());
-        if(!validMovesFormat(moves)){
-            doInvalid(Protocol.INVALID_UNKNOWN_COMMAND,clientHandler);
+        if (!validMovesFormat(moves)) {
+            doInvalid(Protocol.INVALID_UNKNOWN_COMMAND, clientHandler);
             return;
         }
-        String response = gameManager.executeMoves(moves,player);
+        String response = gameManager.executeMoves(moves, player);
         if (gameManager.getGame().isGameOver()) {
 
             String scores = gameManager.getGame().calculateScores();
@@ -283,16 +283,16 @@ public class Server implements ServerProtocol,Runnable{
             doEndGame(gameManager.getGame().getWinner().getName());
             return;
         }
-        if(response.equals("1")){
+        if (response.equals("1")) {
             doHand(clientHandler);
-            doBoard(gameManager.getBoard().toProtocolFormat(),player.getName(),moveList);
-            System.out.println(player.getName()+" successfully placed the tiles");
+            doBoard(gameManager.getBoard().toProtocolFormat(), player.getName(), moveList);
+            System.out.println(player.getName() + " successfully placed the tiles");
             System.out.println(gameManager.getBoard().getSets().toString());
             System.out.println(gameManager.getBoard().toProtocolFormat());
             advanceTurn();
         } else {
             System.out.println(gameManager.getBoard().toProtocolFormat());
-            doInvalid(response,clientHandler);
+            doInvalid(response, clientHandler);
         }
     }
 
@@ -303,7 +303,7 @@ public class Server implements ServerProtocol,Runnable{
      * @param moves An array of move strings, each representing an action taken by the player.
      * @return {true} if all moves are valid according to the format; {false} otherwise.
      */
-    private boolean validMovesFormat(String[] moves){
+    private boolean validMovesFormat(String[] moves) {
         if (moves.length == 1 && moves[0].equals("[]")) {
             return true;
         }
@@ -333,16 +333,16 @@ public class Server implements ServerProtocol,Runnable{
      * @param tile The tile string to validate.
      * @return {true} if the tile is correctly formatted; {false} otherwise.
      */
-    private boolean isValidTile(String tile){
-        if((tile.length() < 2 && !tile.equals("J")) || tile.length() > 3){
+    private boolean isValidTile(String tile) {
+        if ((tile.length() < 2 && !tile.equals("J")) || tile.length() > 3) {
             return false;
         }
         char color = tile.charAt(0);
         String value = tile.substring(1);
-        if(color != 'R' && color != 'B' && color != 'Y' && color != 'b' && color != 'J'){
+        if (color != 'R' && color != 'B' && color != 'Y' && color != 'b' && color != 'J') {
             return false;
         }
-        if(color != 'J'){
+        if (color != 'J') {
             return isInteger(value) && Integer.parseInt(value) >= 1 && Integer.parseInt(value) <= 13;
         }
         return true;
@@ -354,11 +354,11 @@ public class Server implements ServerProtocol,Runnable{
      * @param number The string to check.
      * @return {true} if the string is an integer; {false} otherwise.
      */
-    private boolean isInteger(String number){
+    private boolean isInteger(String number) {
         try {
             Integer.parseInt(number);
             return true;
-        } catch (NumberFormatException e){
+        } catch (NumberFormatException e) {
             return false;
         }
     }
@@ -385,10 +385,35 @@ public class Server implements ServerProtocol,Runnable{
      *
      * @param response The client's response ("YES" or "NO").
      */
+    private final Map<String, Boolean> playAgainResponses = new HashMap<>();
+
+    private int playAgainVotes = 0;
+    private int playAgainNoVotes = 0;
+
     @Override
-    public String handlePlayAgain(String response) {
+    public synchronized String handlePlayAgain(String response) {
+        if (response.equalsIgnoreCase("YES")) {
+            playAgainVotes++;
+        } else {
+            playAgainNoVotes++;
+        }
+
+        if (playAgainVotes + playAgainNoVotes == clients.size()) {
+            if (playAgainVotes > playAgainNoVotes) {
+                System.out.println("All players agreed, starting a new round!");
+                doStart(); // Start new round
+            } else {
+                System.out.println("Players decided to stop playing.");
+                for (ClientHandler client : clients) {
+                    client.sendResponse(Protocol.SERVER_ENDGAME + Protocol.COMMAND_SEPARATOR + "Game Over");
+                }
+            }
+            playAgainVotes = 0;
+            playAgainNoVotes = 0;
+        }
         return null;
     }
+
 
     /**
      * Handles the DISCONNECT command sent by a client to disconnect from the server.
@@ -406,7 +431,7 @@ public class Server implements ServerProtocol,Runnable{
      */
     @Override
     public String doHello(String players, String features) {
-        return Protocol.SERVER_HELLO+Protocol.COMMAND_SEPARATOR+players+Protocol.COMMAND_SEPARATOR+features;
+        return Protocol.SERVER_HELLO + Protocol.COMMAND_SEPARATOR + players + Protocol.COMMAND_SEPARATOR + features;
     }
 
     /**
@@ -416,8 +441,8 @@ public class Server implements ServerProtocol,Runnable{
      */
     @Override
     public synchronized void doWelcome(String playerName) {
-        String message = Protocol.SERVER_WELCOME+Protocol.COMMAND_SEPARATOR+playerName;
-        for(ClientHandler clientHandler:clients) {
+        String message = Protocol.SERVER_WELCOME + Protocol.COMMAND_SEPARATOR + playerName;
+        for (ClientHandler clientHandler : clients) {
             clientHandler.sendResponse(message);
         }
     }
@@ -425,38 +450,53 @@ public class Server implements ServerProtocol,Runnable{
     /**
      * Broadcasts the START command indicating that all players are ready and the game is starting.
      */
+    /**
+     * Broadcasts the START command indicating that all players are ready and the game is starting.
+     */
     @Override
     public void doStart() {
         System.out.println("Starting the game with " + readyPlayers.size() + " players...");
-        List<Player> players = clients.stream()
-                .map(ClientHandler::getPlayer)
-                .collect(Collectors.toList());
+
+        // Create a list of players
+        List<Player> players = new ArrayList<>();
+        for (ClientHandler clientHandler : clients) {
+            players.add(clientHandler.getPlayer());
+        }
+
+        // Initialize and reset the game state
         Game game = new Game(players);
-        game.setupGame();
-        gameManager =  new GameManager(game, new Board(),new Deck(),players);
+        game.resetGame(); // Ensure the board, deck, and hands are reset
+        game.setupGame(); // Deal new tiles to players
+
+        gameManager = new GameManager(game, new Board(), new Deck(), players);
+
+        // Clear ready players list and reset count
         readyPlayers.clear();
         readyCount.set(0);
         gameStarted = true;
 
+        // Notify all players that the game is starting and send their new hands
         for (ClientHandler clientHandler : clients) {
             clientHandler.sendResponse(Protocol.SERVER_START);
             doHand(clientHandler);
         }
-        Player firstPlayer = gameManager.getPlayers().get(gameManager.currentPlayerIndex);
+
+        // Set first player's turn
+        Player firstPlayer = gameManager.getPlayers().get(0);
         System.out.println("First turn for: " + firstPlayer.getName());
         doTurn(firstPlayer.getName());
     }
 
+
     /**
      * Sends the HAND command to provide the client with their hand of tiles.
-     *
+     * <p>
      * The tiles in the player's hand.
      */
-   @Override
-public void doHand(ClientHandler clientHandler) {
-    clientHandler.sendResponse(Protocol.SERVER_HAND+Protocol.COMMAND_SEPARATOR+clientHandler.getPlayer().getHand().toStringProtocolFormat());
-}
-
+    @Override
+    public void doHand(ClientHandler clientHandler) {
+        clientHandler.sendResponse(Protocol.SERVER_HAND + Protocol.COMMAND_SEPARATOR + clientHandler.getPlayer().getHand().toStringProtocolFormat());
+    }
 
 
     /**
@@ -471,7 +511,7 @@ public void doHand(ClientHandler clientHandler) {
         for (ClientHandler clientHandler : clients) {
             System.out.println("Sending TURN message to: " + clientHandler.getClientName());
             clientHandler.sendResponse(Protocol.SERVER_TURN + Protocol.COMMAND_SEPARATOR + playerName);
-            if(playerName.equals(clientHandler.getClientName())){
+            if (playerName.equals(clientHandler.getClientName())) {
                 doHand(clientHandler);
             }
         }
@@ -497,11 +537,11 @@ public void doHand(ClientHandler clientHandler) {
      */
     @Override
     public void doBoard(String boardData, String playerName, String movesHistory) {
-        if(boardData.length() == 0){
+        if (boardData.length() == 0) {
             boardData = "[]";
         }
-        for(ClientHandler clientHandler:clients){
-            clientHandler.sendResponse(Protocol.SERVER_BOARD+Protocol.COMMAND_SEPARATOR+boardData+Protocol.COMMAND_SEPARATOR+playerName+Protocol.COMMAND_SEPARATOR+movesHistory);
+        for (ClientHandler clientHandler : clients) {
+            clientHandler.sendResponse(Protocol.SERVER_BOARD + Protocol.COMMAND_SEPARATOR + boardData + Protocol.COMMAND_SEPARATOR + playerName + Protocol.COMMAND_SEPARATOR + movesHistory);
         }
     }
 
@@ -512,9 +552,12 @@ public void doHand(ClientHandler clientHandler) {
      */
     @Override
     public void doRound(String playerScores) {
-        System.out.println("Broadcasting ROUND scores: " + playerScores);
-        for (ClientHandler client : clients) {
-            client.sendResponse(Protocol.SERVER_ROUND + Protocol.COMMAND_SEPARATOR + playerScores);
+        gameManager.getGame().endRound();
+        System.out.println("Round ended, asking players if they want another...");
+
+        String message = Protocol.SERVER_ROUND + Protocol.COMMAND_SEPARATOR + playerScores;
+        for (ClientHandler clientHandler : clients) {
+            clientHandler.sendResponse(message);
         }
     }
 
@@ -528,6 +571,7 @@ public void doHand(ClientHandler clientHandler) {
     public void doEndGame(String winner) {
 
     }
+
 
     /**
      * Sends the TimeOut command to inform players about a player who timed-out.
@@ -545,8 +589,8 @@ public void doHand(ClientHandler clientHandler) {
      * @param code The invalid command error code.
      */
     @Override
-    public void doInvalid(String code,ClientHandler handler) {
-        handler.sendResponse(Protocol.SERVER_INVALID+Protocol.COMMAND_SEPARATOR+code);
+    public void doInvalid(String code, ClientHandler handler) {
+        handler.sendResponse(Protocol.SERVER_INVALID + Protocol.COMMAND_SEPARATOR + code);
     }
 
     /**

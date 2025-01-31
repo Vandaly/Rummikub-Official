@@ -164,4 +164,10 @@ public class Hand implements Iterable<Tile> {
     public Iterator<Tile> iterator() {
         return tiles.iterator();
     }
+
+    public void clearHand() {
+        tiles.clear(); // Assuming 'tiles' is the list storing player's tiles
+        System.out.println("Hand has been cleared.");
+    }
+
 }

@@ -99,6 +99,15 @@ public class ClientHandler implements Runnable{
                 server.doDisconnected(clientName);
                 this.shutDown();
             }
+            case "PLAYAGAIN" -> {
+                if (parts.length < 2 || (!parts[1].equalsIgnoreCase("YES") && !parts[1].equalsIgnoreCase("NO"))) {
+                    server.doInvalid(Protocol.INVALID_UNKNOWN_COMMAND, this);
+                } else {
+                    server.handlePlayAgain( parts[1]);
+                }
+            }
+
+
 
         }
     }
