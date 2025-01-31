@@ -136,7 +136,10 @@ public class Game {
                 return true;
             }
         }
-
+        if(deck.isEmpty()){
+            System.out.println("deck is empty");
+            return true;
+        }
         if (this.roundSkipCount == players.size()) {
             roundSkipCount = 0;
             return true;
