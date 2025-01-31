@@ -37,6 +37,20 @@ public class Game {
 
         //this.currentPlayer = players.get(currentPlayerIndex);
     }
+    public Game(List<Player> players,Board board,Deck deck) {
+        this.players = players;
+        this.board = board;
+        this.deck = deck;
+        this.currentPlayerIndex = 0;
+        this.roundsWonPlayer = new HashMap<>();
+        this.roundSkipCount = 0;
+        this.roundCount = 0;
+        for(Player player:players){
+            this.roundsWonPlayer.put(player,0);
+        }
+
+        //this.currentPlayer = players.get(currentPlayerIndex);
+    }
 
     /**
      * Gets the list of players in the game.

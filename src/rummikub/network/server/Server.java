@@ -472,10 +472,11 @@ public class Server implements ServerProtocol, Runnable {
 
         List<Player> players = new ArrayList<>();
         for (ClientHandler clientHandler : clients) {
-            players.add(clientHandler.getPlayer());
+            players.add(new HumanPlayer(clientHandler.getClientName()));
         }
-        Game game = new Game(players);
-        game.resetGame();
+        Deck deck = new Deck();
+        Board board = new Board();
+//        game.resetGame();
 //        if (clientHandler.getPlayer().isComputerPlayer()) { //  Check Client, not ClientHandler
 //            ((ComputerPlayer) player).setGameManager(gameManager);
 //            System.out.println(" GameManager assigned to ComputerPlayer: " + player.getName());
@@ -485,8 +486,8 @@ public class Server implements ServerProtocol, Runnable {
 //
 //        players.add(player);
 //    }
-        gameManager = new GameManager(game, new Board(), new Deck(), players);
-        gameManager.resetAllPlayers();
+        gameManager = new GameManager(board, deck, players);
+//        gameManager.resetAllPlayers();
         readyPlayers.clear();
         readyCount.set(0);
         gameStarted = true;

@@ -57,6 +57,17 @@ public class GameManager {
         this.boardController = new BoardController(board);
         this.playerController = new PlayerController();
     }
+    public GameManager(Board board, Deck deck, List<Player> players) {
+        this.board = board;
+        this.game = new Game(players,board,deck);
+        this.deck = deck;
+        this.players = players;
+        this.currentPlayerIndex = 0;
+        this.turnTimer = new Timer();
+        this.boardController = new BoardController(board);
+        this.playerController = new PlayerController();
+    }
+
     /**
      * Resets all players for a new round.
      * - Clears hands
