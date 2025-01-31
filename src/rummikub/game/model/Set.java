@@ -44,7 +44,7 @@ public class Set {
 //        System.out.println("The tiles being tested are: "+tiles);
         if (tiles.size() < 3) {
 //            System.out.println("Set is invalid: Less than 3 tiles.");
-            System.out.println("Invalid less than 3: "+tiles);
+//            System.out.println("Invalid less than 3: "+tiles);
             return false;
         }
         if(tiles.size() == 3 && tiles.stream().filter(tile -> tile instanceof Joker).count() == 2){
@@ -65,7 +65,7 @@ public class Set {
             return true;
         }
 //        System.out.println("Set is invalid: Not a run or group.");
-        System.out.println("Invalid: "+tiles);
+//        System.out.println("Invalid: "+tiles);
         return false;
     }
 

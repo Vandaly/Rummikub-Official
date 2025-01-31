@@ -36,7 +36,7 @@ public class Client implements ClientProtocol,Runnable {
 //        System.out.println("At what port do you want to connect?");
 //        int port = Integer.parseInt(scanner.nextLine());
 //        Client client = new Client(serverIP,port,name,isComputer);
-        Client client = new Client("localhost",8888,"Yousef",true);
+        Client client = new Client("localhost",8888,"Jack",true);
         new Thread(client).start();
     }
 
@@ -286,10 +286,9 @@ public class Client implements ClientProtocol,Runnable {
     @Override
     public void handleRound(String playerScores) {
         view.announceRoundEnd(playerScores);
-        System.out.println("Do you want to play another round? (YES/NO)");
-        Scanner scanner = new Scanner(System.in);
-        String response = scanner.nextLine().trim().toUpperCase();
-        doPlayAgain(response);
+        if(isComputerPlayer){
+            computerPlayer.setPlayedInitialMeld(false);
+        }
     }
 
     /**
@@ -300,6 +299,10 @@ public class Client implements ClientProtocol,Runnable {
     @Override
     public void handleEndGame(String winner) {
         view.announceGameEnd(winner);
+        System.out.println("Do you want to play another round? (YES/NO)");
+        Scanner scanner = new Scanner(System.in);
+        String response = scanner.nextLine().trim().toUpperCase();
+        doPlayAgain(response);
     }
 
     /**

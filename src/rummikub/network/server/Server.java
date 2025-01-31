@@ -281,12 +281,7 @@ public class Server implements ServerProtocol, Runnable {
         }
         String response = gameManager.executeMoves(moves, player);
         if(response.equals("0")){
-            doHand(clientHandler);
-            doBoard(gameManager.getBoard().toProtocolFormat(), player.getName(), "[]");
-            System.out.println(player.getName() + " skipped turn because deck is empty");
-            System.out.println(gameManager.getBoard().getSets().toString());
-            System.out.println(gameManager.getBoard().toProtocolFormat());
-            advanceTurn();
+
         }
         if (response.equals("1")) {
             doHand(clientHandler);
@@ -295,7 +290,15 @@ public class Server implements ServerProtocol, Runnable {
             System.out.println(gameManager.getBoard().getSets().toString());
             System.out.println(gameManager.getBoard().toProtocolFormat());
             advanceTurn();
-        } else {
+        } else if(response.equals("0")){
+            doHand(clientHandler);
+            doBoard(gameManager.getBoard().toProtocolFormat(), player.getName(), "[]");
+            System.out.println(player.getName() + " skipped turn because deck is empty");
+            System.out.println(gameManager.getBoard().getSets().toString());
+            System.out.println(gameManager.getBoard().toProtocolFormat());
+            advanceTurn();
+
+        }else {
             System.out.println(gameManager.getBoard().toProtocolFormat());
             doInvalid(response, clientHandler);
         }
@@ -303,10 +306,6 @@ public class Server implements ServerProtocol, Runnable {
             String scores = gameManager.getGame().calculateScores();
             System.out.println(scores);
             doRound(scores);
-            gameManager.getGame().incrementSkipCount();
-            if(gameManager.getGame().isGameOver()){
-                doEndGame(gameManager.getGame().getGameWinner());
-            }
         }
     }
 
@@ -523,10 +522,11 @@ public class Server implements ServerProtocol, Runnable {
 
         for (ClientHandler clientHandler : clients) {
             System.out.println("Sending TURN message to: " + clientHandler.getClientName());
-            clientHandler.sendResponse(Protocol.SERVER_TURN + Protocol.COMMAND_SEPARATOR + playerName);
             if (playerName.equals(clientHandler.getClientName())) {
+                doBoard(gameManager.getBoard().toProtocolFormat(),playerName,"[]");
                 doHand(clientHandler);
             }
+            clientHandler.sendResponse(Protocol.SERVER_TURN + Protocol.COMMAND_SEPARATOR + playerName);
         }
     }
 
@@ -538,7 +538,9 @@ public class Server implements ServerProtocol, Runnable {
     public synchronized void advanceTurn() {
         gameManager.moveToNextPlayer();
         Player nextPlayer = gameManager.getPlayers().get(gameManager.currentPlayerIndex);
-        doTurn(nextPlayer.getName());
+        if(!gameManager.getGame().isGameOver()) {
+            doTurn(nextPlayer.getName());
+        }
     }
 
     /**
@@ -565,13 +567,20 @@ public class Server implements ServerProtocol, Runnable {
      */
     @Override
     public void doRound(String playerScores) {
+        gameManager.getGame().incrementRoundCount();
         gameManager.getGame().endRound();
-        System.out.println("Round ended, asking players if they want another...");
-        gameStarted = false;
+        gameManager.resetAllPlayers();
+        System.out.println("Round ended, starting new round.");
 
         String message = Protocol.SERVER_ROUND + Protocol.COMMAND_SEPARATOR + playerScores;
         for (ClientHandler clientHandler : clients) {
             clientHandler.sendResponse(message);
+        }
+        if(gameManager.getGame().isGameOver()) {
+            doEndGame(gameManager.getGame().getGameWinner());
+
+        } else {
+            doTurn(gameManager.getPlayers().get(gameManager.currentPlayerIndex).getName());
         }
     }
 
@@ -583,6 +592,7 @@ public class Server implements ServerProtocol, Runnable {
      */
     @Override
     public void doEndGame(String winner) {
+        gameStarted = false;
         for(ClientHandler clientHandler:clients){
             clientHandler.sendResponse(Protocol.SERVER_ENDGAME+Protocol.COMMAND_SEPARATOR+winner);
         }

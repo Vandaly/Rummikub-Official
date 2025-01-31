@@ -65,29 +65,24 @@ public class GameManager {
      */
 
     public void resetAllPlayers() {
-        System.out.println("🔄 Resetting all players for a new round...");
+        System.out.println("Resetting all players for a new round...");
 
         for (Player player : players) {
-            System.out.println("🔄 Resetting player: " + player.getName());
+            System.out.println("Resetting player: " + player.getName());
 
             if (player instanceof ComputerPlayer) {
-                ((ComputerPlayer) player).resetComputerPlayer(); // ✅ Call hard reset for CP
+                ((ComputerPlayer) player).resetComputerPlayer();
             } else {
-                // ✅ Reset human players
                 player.setHand(new Hand(new ArrayList<>()));
-                player.setScore(0);
                 player.setPlayedInitialMeld(false);
-                System.out.println("🛠 Hand reset: " + player.getHand().getTiles());
+                System.out.println("Hand reset: " + player.getHand().getTiles());
             }
         }
 
-        // ✅ Reset the game board
         board.getSets().clear();
-        System.out.println("🛠 Game board reset!");
-
-        // ✅ Reset the deck (optional)
-        deck.shuffle();
-        System.out.println("🃏 Deck shuffled!");
+        System.out.println("Game board reset!");
+        game.endRound();
+        System.out.println("Deck shuffled!");
     }
 
 

@@ -130,7 +130,9 @@ public class Game {
         return false;
     }
     public boolean isGameOver(){
-        if(roundSkipCount == NUMBER_OF_ROUNDS){
+        System.out.println("round count before "+roundCount);
+        if(roundCount == NUMBER_OF_ROUNDS){
+            System.out.println("round count "+roundCount);
             return true;
         }
         return false;
@@ -216,7 +218,11 @@ public class Game {
 
 
     public void endRound() {
-
+        for(Player player:players) {
+            player.getHand().getTiles().clear();
+        }
+        this.deck = new Deck();
+        setupGame();
     }
 
     public void resetGame() {
